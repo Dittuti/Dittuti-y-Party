@@ -1,0 +1,26 @@
+{%- comment -%}
+  Alternativa sin JavaScript de Google Tag Manager. Solo se escribe si el modo es "gtm" y el ID cumple el formato
+  GTM-XXXXXXX (letras mayúsculas y números); el ID se vuelve a validar aquí porque este bloque no pasa por analitica.js.
+{%- endcomment -%}
+{%- liquid
+  assign gtm = settings.dpq_gtm_id | strip | upcase
+  assign gtm_valido = false
+  if settings.dpq_analitica_modo == 'gtm'
+    assign gtm_largo = gtm | size
+    assign gtm_prefijo = gtm | slice: 0, 4
+    if gtm_prefijo == 'GTM-' and gtm_largo >= 8 and gtm_largo <= 14
+      assign gtm_cola = gtm | slice: 4, 10
+      assign gtm_resto = gtm_cola | remove: '0' | remove: '1' | remove: '2' | remove: '3' | remove: '4' | remove: '5' | remove: '6' | remove: '7' | remove: '8' | remove: '9'
+      assign letras = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' | split: ''
+      for letra in letras
+        assign gtm_resto = gtm_resto | remove: letra
+      endfor
+      if gtm_resto == blank
+        assign gtm_valido = true
+      endif
+    endif
+  endif
+-%}
+{%- if gtm_valido -%}
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id={{ gtm | url_encode }}" height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>
+{%- endif -%}

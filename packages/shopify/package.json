@@ -1,0 +1,9 @@
+{
+  "name": "@dpq/shopify",
+  "version": "0.1.0",
+  "description": "Cliente mínimo de la Admin GraphQL API de Shopify, verificación de webhooks y armado de pedidos contraentrega e inventario.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": { "@dpq/core": "workspace:*" }
+}

@@ -1,0 +1,27 @@
+{
+  "generado": "2026-12-21T18:39:15.574Z",
+  "resumen": {
+    "dittuti": {
+      "productos": 43,
+      "variantes": 102,
+      "agotadas": 19
+    },
+    "partyqueen": {
+      "productos": 35,
+      "variantes": 125,
+      "agotadas": 11
+    },
+    "por_definir": {
+      "productos": 0,
+      "variantes": 0,
+      "agotadas": 0
+    }
+  },
+  "avisos": [
+    "Maleta De Maquillaje L – Led / NEGRO: sin precio en la web, se usa el de las demás (245000)",
+    "Iluminador Multiusos / 05 BUTTERSCOTH: sin precio en la web, se usa el de las demás (21000)",
+    "Iluminador Líquido / 02 ROSY GLOW: sin precio en la web, se usa el de las demás (16000)",
+    "Iluminador Líquido / 06 SOLE: sin precio en la web, se usa el de las demás (16000)",
+    "Lapiz Labios / 9: sin precio en la web, se usa el de las demás (15000)"
+  ]
+}

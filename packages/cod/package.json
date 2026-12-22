@@ -1,0 +1,9 @@
+{
+  "name": "@dpq/cod",
+  "version": "0.1.0",
+  "description": "Formulario de contraentrega: validación, cálculo de precios del lado del servidor y creación del pedido en Shopify y en Effi.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": { "@dpq/shopify": "workspace:*", "@dpq/effi": "workspace:*" }
+}

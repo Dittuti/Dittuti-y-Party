@@ -1,0 +1,54 @@
+{%- comment -%}
+  Sección de pago contraentrega. En la ficha de producto se usa como bloque ("Pago contraentrega") dentro de la
+  sección principal; esta sección sirve para el carrito (modo carrito) o para ponerla suelta en otra plantilla.
+{%- endcomment -%}
+<div class="page-width cod-seccion{% if section.settings.modo == 'carrito' %} cod-seccion--carrito{% endif %}">
+  {%- if section.settings.modo == 'carrito' -%}
+    {%- render 'cod-form',
+      uid: section.id,
+      modo: 'carrito',
+      titulo: section.settings.titulo,
+      texto_boton: section.settings.texto_boton,
+      texto_confirmar: section.settings.texto_confirmar,
+      texto_confianza: section.settings.texto_confianza
+    -%}
+  {%- elsif product != blank -%}
+    {%- render 'cod-form',
+      uid: section.id,
+      modo: 'producto',
+      producto: product,
+      titulo: section.settings.titulo,
+      texto_boton: section.settings.texto_boton,
+      texto_confirmar: section.settings.texto_confirmar,
+      texto_confianza: section.settings.texto_confianza
+    -%}
+  {%- elsif request.design_mode -%}
+    <p class="cod__aviso-editor">Esta sección en modo "producto" solo funciona en la plantilla de producto. Para el carrito, cambia el modo a "Carrito".</p>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "Pago contraentrega",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "select",
+      "id": "modo",
+      "label": "Dónde se usa",
+      "default": "carrito",
+      "options": [
+        { "value": "carrito", "label": "Carrito (compra todo lo que hay en el carrito)" },
+        { "value": "producto", "label": "Producto (solo en la plantilla de producto)" }
+      ]
+    },
+    { "type": "text", "id": "titulo", "label": "Título del formulario", "default": "Paga cuando lo recibas" },
+    { "type": "text", "id": "texto_boton", "label": "Texto del botón", "default": "Pedir y pagar al recibir" },
+    { "type": "text", "id": "texto_confirmar", "label": "Texto de confirmar", "default": "Confirmar pedido" },
+    { "type": "text", "id": "texto_confianza", "label": "Línea de confianza", "default": "Envíos a toda Colombia · Pagas al recibir" },
+    { "type": "paragraph", "content": "La URL de la función cod-pedido, la marca y el WhatsApp se configuran en Configuración del tema → Contraentrega." }
+  ],
+  "presets": [{ "name": "Pago contraentrega" }]
+}
+{% endschema %}

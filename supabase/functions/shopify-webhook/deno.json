@@ -1,0 +1,8 @@
+{
+  "imports": {
+    "@dpq/cod": "../../../packages/cod/src/index.ts",
+    "@dpq/shopify": "../../../packages/shopify/src/index.ts",
+    "@dpq/effi": "../../../packages/effi/src/index.ts",
+    "@dpq/core": "../../../packages/core/src/index.ts"
+  }
+}

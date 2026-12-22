@@ -1,0 +1,140 @@
+[
+  {
+    "name": "Contraentrega y contacto",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Pago contraentrega"
+      },
+      {
+        "type": "text",
+        "id": "dpq_cod_endpoint",
+        "label": "URL de la función cod-pedido",
+        "info": "Ejemplo: https://<proyecto>.supabase.co/functions/v1/cod-pedido. Sin esta URL el botón de contraentrega no aparece."
+      },
+      {
+        "type": "select",
+        "id": "dpq_cod_marca",
+        "label": "Marca de esta tienda",
+        "default": "dituti",
+        "options": [
+          {
+            "value": "dituti",
+            "label": "Dituti"
+          },
+          {
+            "value": "partyqueen",
+            "label": "Party Queen"
+          }
+        ],
+        "info": "El servidor la usa para elegir la tienda y la bodega. No la cambies si no lo necesitas."
+      },
+      {
+        "type": "header",
+        "content": "WhatsApp"
+      },
+      {
+        "type": "text",
+        "id": "dpq_whatsapp",
+        "label": "Número de WhatsApp",
+        "info": "Con indicativo y sin signos. Ejemplo: 573001234567"
+      },
+      {
+        "type": "text",
+        "id": "dpq_whatsapp_mensaje",
+        "label": "Mensaje que se precarga",
+        "default": "Hola, quiero más información."
+      }
+    ]
+  },
+  {
+    "name": "Analítica",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Elige UN solo modo para que ningún evento se cuente doble. Si dejas un ID vacío o con formato incorrecto, no se carga nada."
+      },
+      {
+        "type": "select",
+        "id": "dpq_analitica_modo",
+        "label": "Modo",
+        "default": "desactivado",
+        "options": [
+          {
+            "value": "desactivado",
+            "label": "Desactivada (no se carga nada)"
+          },
+          {
+            "value": "gtm",
+            "label": "Google Tag Manager (los píxeles se manejan dentro de GTM)"
+          },
+          {
+            "value": "directo",
+            "label": "Píxeles directos de Meta y TikTok (sin GTM)"
+          },
+          {
+            "value": "app",
+            "label": "Usar la app oficial de Meta/TikTok (el tema no carga nada)"
+          }
+        ]
+      },
+      {
+        "type": "text",
+        "id": "dpq_gtm_id",
+        "label": "ID de Google Tag Manager",
+        "info": "Formato GTM-XXXXXXX. Solo se usa en el modo GTM."
+      },
+      {
+        "type": "text",
+        "id": "dpq_meta_pixel_id",
+        "label": "ID del píxel de Meta",
+        "info": "15 o 16 dígitos. Solo se usa en el modo de píxeles directos."
+      },
+      {
+        "type": "text",
+        "id": "dpq_tiktok_pixel_id",
+        "label": "ID del píxel de TikTok",
+        "info": "16 a 24 letras mayúsculas y números. Solo se usa en el modo de píxeles directos."
+      },
+      {
+        "type": "select",
+        "id": "dpq_content_id",
+        "label": "ID de producto que se envía a los píxeles",
+        "default": "variante",
+        "options": [
+          {
+            "value": "variante",
+            "label": "ID de la variante"
+          },
+          {
+            "value": "producto",
+            "label": "ID del producto"
+          }
+        ],
+        "info": "Debe coincidir con el catálogo que tengas en Meta o TikTok."
+      },
+      {
+        "type": "paragraph",
+        "content": "Eventos: ver producto, inicio de contraentrega y compra contraentrega. Nunca se envían nombre, teléfono, correo ni dirección. Las compras con contraentrega no pasan por el pago de Shopify: la app oficial no las ve."
+      }
+    ]
+  },
+  {
+    "name": "Tonos y acentos",
+    "settings": [
+      {
+        "type": "textarea",
+        "id": "dpq_mapa_tonos",
+        "label": "Colores de los tonos",
+        "info": "Una línea por tono: NOMBRE=#RRGGBB. Ejemplo: 02 SOFT BEIGE=#E8C9A8. Los tonos que no estén aquí se muestran solo con su nombre."
+      },
+      {
+        "type": "font_picker",
+        "id": "dpq_fuente_acento",
+        "label": "Fuente de acento",
+        "default": "fredoka_n5",
+        "info": "Para sellos, etiquetas y detalles. Mientras no haya licencia de la fuente de la marca se usa una gratuita parecida."
+      }
+    ]
+  }
+]

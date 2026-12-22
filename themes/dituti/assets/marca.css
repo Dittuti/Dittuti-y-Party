@@ -1,0 +1,135 @@
+/* Dituti · moderno, fresco y profesional.
+   Paleta: naranja #F2721B, morado #7A4699, lila #F1D0FF, crema #FDF0BB, fondo #FFF9F3, tinta #1F1326.
+   Los colores principales viven en los esquemas de color del tema (Configuración del tema → Colores) para que el
+   cliente los edite sin código; aquí van solo los acabados. Contraste AA calculado en scripts/test/contraste.test.ts:
+   el naranja se usa como fondo con texto oscuro (nunca texto blanco sobre naranja). */
+
+:root {
+  --dituti-naranja: #f2721b;
+  --dituti-morado: #7a4699;
+  --dituti-lila: #f1d0ff;
+  --dituti-crema: #fdf0bb;
+  --dituti-fondo: #fff9f3;
+  --dituti-tinta: #1f1326;
+  --dpq-radio: 24px;
+}
+
+/* Títulos con aire y un toque de peso */
+body .h0,
+body .h1,
+body h1.title,
+body h2.title {
+  letter-spacing: -0.01em;
+  line-height: 1.12;
+}
+
+/* Botones de píldora con elevación suave */
+body .button,
+body .shopify-challenge__button,
+body .customer button {
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+body .button:not([disabled]):hover {
+  transform: translateY(-2px);
+}
+
+/* Tarjetas de producto y colección: esquinas amplias y fondo de color de marca */
+body .card-wrapper .card--card,
+body .card-wrapper .card--standard .card__inner {
+  overflow: hidden;
+}
+
+body .card__heading a {
+  text-decoration: none;
+}
+
+body .price-item--regular,
+body .price-item--sale {
+  color: var(--dituti-morado);
+  font-weight: 600;
+}
+
+/* Etiquetas (agotado, oferta) con la fuente de acento */
+body .badge {
+  font-family: var(--dpq-fuente-acento, var(--font-body-family));
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* Selector de opciones de la ficha: píldoras cómodas para el dedo */
+body .product-form__input input[type='radio'] + label {
+  min-height: 4.4rem;
+  padding: 0.8rem 1.8rem;
+  font-weight: 500;
+}
+
+body .product-form__input input[type='radio']:checked + label {
+  background: var(--dituti-morado);
+  border-color: var(--dituti-morado);
+  color: #fff;
+}
+
+/* Dos caminos de compra */
+.dituti-ruta__titulo {
+  margin: 0 0 2rem;
+  text-align: center;
+}
+
+.dituti-ruta {
+  display: grid;
+  gap: 1.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dituti-ruta__item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.2rem;
+  padding: 3.2rem 2.4rem;
+  border-radius: var(--dpq-radio);
+  color: rgb(var(--color-foreground));
+}
+
+.dituti-ruta__nombre {
+  margin: 0;
+  font-family: var(--font-heading-family);
+  font-size: 2.8rem;
+}
+
+.dituti-ruta__texto {
+  margin: 0;
+  font-size: 1.6rem;
+  max-width: 36rem;
+}
+
+@media screen and (min-width: 750px) {
+  .dituti-ruta {
+    grid-template-columns: 1fr 1fr;
+    gap: 2.4rem;
+  }
+
+  .dituti-ruta__item {
+    padding: 4.8rem 4rem;
+  }
+}
+
+/* Pie de página: columnas con respiro */
+body .footer__content-top {
+  padding-bottom: 2.4rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body .button {
+    transition: none;
+  }
+
+  body .button:not([disabled]):hover {
+    transform: none;
+  }
+}

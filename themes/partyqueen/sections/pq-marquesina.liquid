@@ -1,0 +1,32 @@
+{%- comment -%}
+  Party Queen: cinta de frases que se desplaza. Es decoración de mensajes que ya están en la página:
+  se detiene al pasar el mouse o con el foco, y con "reducir movimiento" queda quieta y en varias líneas.
+{%- endcomment -%}
+{%- assign frases = section.settings.textos | newline_to_br | strip_newlines | split: '<br />' -%}
+<div class="pq-marquesina color-{{ section.settings.color_scheme }} gradient" style="--pq-velocidad: {{ section.settings.velocidad }}s">
+  <div class="pq-marquesina__pista" role="list" aria-label="Mensajes de la tienda">
+    {%- for vuelta in (1..2) -%}
+      {%- for frase in frases -%}
+        {%- assign limpia = frase | strip -%}
+        {%- if limpia != blank -%}
+          <span class="pq-marquesina__item" role="listitem" {% if vuelta == 2 %}aria-hidden="true"{% endif %}>{{ limpia | escape }}</span>
+          <span class="pq-marquesina__estrella" aria-hidden="true">✦</span>
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endfor -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Cinta de frases",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    { "type": "textarea", "id": "textos", "label": "Frases (una por línea)", "default": "Pagas al recibir\nEnvíos a toda Colombia\nMaquillaje con actitud" },
+    { "type": "range", "id": "velocidad", "min": 10, "max": 60, "step": 5, "unit": "s", "label": "Segundos por vuelta", "default": 30 },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Esquema de color", "default": "scheme-5" }
+  ],
+  "presets": [{ "name": "Cinta de frases" }]
+}
+{% endschema %}

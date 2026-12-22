@@ -1,0 +1,36 @@
+{
+  "mcpServers": {
+    "dpq-supabase": {
+      "type": "http",
+      "url": "https://mcp.supabase.com/mcp?features=account,database,debugging,development,docs,functions,branching,storage"
+    },
+    "dpq-vercel": {
+      "type": "http",
+      "url": "https://mcp.vercel.com"
+    },
+    "dpq-shopify-dituti": {
+      "type": "http",
+      "url": "https://setup.shopify.com/mcp?tienda=dituti"
+    },
+    "dpq-shopify-partyqueen": {
+      "type": "http",
+      "url": "https://setup.shopify.com/mcp?tienda=partyqueen"
+    },
+    "dpq-effi": {
+      "type": "http",
+      "url": "https://effi.com.co/mcp",
+      "oauth": {
+        "clientId": "768601b0bfefb2a1c5f74644b38dd828b55f9383",
+        "callbackPort": 48377
+      }
+    },
+    "dpq-mercadopago": {
+      "type": "http",
+      "url": "https://mcp.mercadopago.com/mcp"
+    },
+    "dpq-context7": {
+      "type": "http",
+      "url": "https://mcp.context7.com/mcp"
+    }
+  }
+}

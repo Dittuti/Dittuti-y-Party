@@ -1,0 +1,8 @@
+{
+  "name": "@dpq/adapters",
+  "version": "0.1.0",
+  "description": "Puertos para conectar IA (BYOK), canales (WhatsApp, redes, voz), logística y comercio a Panel PAMT.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "exports": { ".": "./src/index.ts" }
+}

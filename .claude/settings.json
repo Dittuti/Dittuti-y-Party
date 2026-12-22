@@ -1,0 +1,33 @@
+{
+  "disableClaudeAiConnectors": true,
+  "enabledMcpjsonServers": [
+    "dpq-supabase",
+    "dpq-vercel",
+    "dpq-shopify-dituti",
+    "dpq-shopify-partyqueen",
+    "dpq-effi",
+    "dpq-mercadopago",
+    "dpq-context7"
+  ],
+  "env": {
+    "DPQ_SUPABASE_ORG": "oajtuqninybsvtxukjoo",
+    "DPQ_SUPABASE_REF": "fxbcfimvrakhlckomasi",
+    "DPQ_VERCEL_EQUIPO": "team_ihpffDLJr1Y6jT0w3lRLC8NJ",
+    "DPQ_SHOPIFY_DITUTI": "dittuti-k218it0g.myshopify.com",
+    "DPQ_SHOPIFY_PARTYQUEEN": "party-qeen-kna6tybk.myshopify.com"
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "mcp__.*",
+        "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/arnes.mjs\"", "timeout": 10 }]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "mcp__dpq-shopify-(dituti|partyqueen)__store_info",
+        "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/arnes.mjs\"", "timeout": 10 }]
+      }
+    ]
+  }
+}

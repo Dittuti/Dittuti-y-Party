@@ -1,0 +1,12 @@
+{%- comment -%}
+  Estilos comunes y de la marca. Van justo después de base.css para que las reglas de marca tengan la última palabra
+  sobre los componentes de Dawn que cargan después (por eso marca.css usa selectores con más especificidad).
+{%- endcomment -%}
+{{ 'dpq-base.css' | asset_url | stylesheet_tag }}
+{{ 'marca.css' | asset_url | stylesheet_tag }}
+{%- if settings.dpq_fuente_acento != blank -%}
+  {%- style -%}
+    {{ settings.dpq_fuente_acento | font_face: font_display: 'swap' }}
+    :root { --dpq-fuente-acento: {{ settings.dpq_fuente_acento.family }}, {{ settings.dpq_fuente_acento.fallback_families }}; }
+  {%- endstyle -%}
+{%- endif -%}

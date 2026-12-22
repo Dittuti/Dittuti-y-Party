@@ -1,0 +1,60 @@
+{
+  "descripcion": "Capa compartida de las dos marcas: contraentrega, analítica, tonos, WhatsApp y mayoristas. Se aplica sobre Dawn.",
+  "excluir": [
+    "legales"
+  ],
+  "sobrescribe": [],
+  "requeridos": [
+    "assets/cod-form.js",
+    "assets/cod-form.css",
+    "assets/cod-validar.js",
+    "assets/analitica.js",
+    "assets/tonos.js",
+    "assets/dpq-base.css",
+    "snippets/cod-form.liquid",
+    "snippets/cod-departamentos.liquid",
+    "snippets/dpq-head.liquid",
+    "snippets/dpq-estilos.liquid",
+    "snippets/dpq-gtm-noscript.liquid",
+    "sections/cod-form.liquid",
+    "sections/whatsapp-flotante.liquid",
+    "sections/mayoristas-form.liquid"
+  ],
+  "parches": [
+    {
+      "id": "estilos-de-marca",
+      "archivo": "layout/theme.liquid",
+      "ancla": "{{ 'base.css' | asset_url | stylesheet_tag }}",
+      "modo": "despues",
+      "contenido": "\n    {%- render 'dpq-estilos' -%}"
+    },
+    {
+      "id": "configuracion-y-analitica",
+      "archivo": "layout/theme.liquid",
+      "ancla": "{{ content_for_header }}",
+      "modo": "antes",
+      "contenido": "{%- render 'dpq-head' -%}\n    "
+    },
+    {
+      "id": "gtm-sin-javascript",
+      "archivo": "layout/theme.liquid",
+      "ancla": "<a class=\"skip-to-content-link button visually-hidden\" href=\"#MainContent\">",
+      "modo": "antes",
+      "contenido": "{%- render 'dpq-gtm-noscript' -%}\n    "
+    },
+    {
+      "id": "bloque-cod-en-ficha",
+      "archivo": "sections/main-product.liquid",
+      "ancla": "{%- when 'buy_buttons' -%}",
+      "modo": "antes",
+      "contenido": "{%- when 'cod' -%}\n                  {%- render 'cod-form',\n                    uid: block.id,\n                    modo: 'producto',\n                    producto: product,\n                    titulo: block.settings.titulo,\n                    texto_boton: block.settings.texto_boton,\n                    texto_confirmar: block.settings.texto_confirmar,\n                    texto_confianza: block.settings.texto_confianza\n                  -%}\n                "
+    },
+    {
+      "id": "esquema-bloque-cod",
+      "archivo": "sections/main-product.liquid",
+      "ancla": "\"type\": \"@app\"\n    },",
+      "modo": "despues",
+      "contenido": "\n    {\n      \"type\": \"cod\",\n      \"name\": \"Pago contraentrega\",\n      \"limit\": 1,\n      \"settings\": [\n        { \"type\": \"paragraph\", \"content\": \"Botón principal de compra: abre el formulario para pedir y pagar al recibir. La URL de la función y el WhatsApp se configuran en Configuración del tema → Contraentrega y contacto.\" },\n        { \"type\": \"text\", \"id\": \"titulo\", \"label\": \"Título del formulario\", \"default\": \"Paga cuando lo recibas\" },\n        { \"type\": \"text\", \"id\": \"texto_boton\", \"label\": \"Texto del botón\", \"default\": \"Pedir y pagar al recibir\" },\n        { \"type\": \"text\", \"id\": \"texto_confirmar\", \"label\": \"Texto de confirmar\", \"default\": \"Confirmar pedido\" },\n        { \"type\": \"text\", \"id\": \"texto_confianza\", \"label\": \"Línea de confianza\", \"default\": \"Envíos a toda Colombia · Pagas al recibir\" }\n      ]\n    },"
+    }
+  ]
+}

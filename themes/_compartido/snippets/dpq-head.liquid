@@ -1,0 +1,30 @@
+{%- comment -%}
+  Configuración de la tienda para los scripts del tema (analítica, contraentrega, tonos) y estilos comunes.
+  Va en el <head> de layout/theme.liquid (lo agrega el parche de la capa compartida).
+  Los IDs de GTM, Meta y TikTok se validan por formato en analitica.js; si no cumplen, no se carga nada.
+{%- endcomment -%}
+{%- liquid
+  assign modo = settings.dpq_analitica_modo | default: 'desactivado'
+  assign contenido = settings.dpq_content_id | default: 'variante'
+-%}
+<script type="application/json" id="dpq-config">
+  {
+    "modo": {{ modo | json }},
+    "gtm": {{ settings.dpq_gtm_id | strip | json }},
+    "meta": {{ settings.dpq_meta_pixel_id | strip | json }},
+    "tiktok": {{ settings.dpq_tiktok_pixel_id | strip | json }},
+    "contenido": {{ contenido | json }},
+    "moneda": {{ cart.currency.iso_code | json }},
+    "tonos": {{ settings.dpq_mapa_tonos | json }}
+  }
+</script>
+{%- if template.name == 'product' and product != blank -%}
+  {%- assign variante_inicial = product.selected_or_first_available_variant -%}
+  <script type="application/json" id="dpq-producto">
+    { "productId": {{ product.id | json }}, "variantId": {{ variante_inicial.id | json }}, "valor": {{ variante_inicial.price | divided_by: 100.0 | json }} }
+  </script>
+{%- endif -%}
+{%- if modo != 'desactivado' -%}
+  <script src="{{ 'analitica.js' | asset_url }}" defer="defer"></script>
+{%- endif -%}
+<script src="{{ 'tonos.js' | asset_url }}" defer="defer"></script>

@@ -1,0 +1,8 @@
+{
+  "name": "@dpq/effi",
+  "version": "0.1.0",
+  "description": "Cliente de la API REST de Effi (rate limit, paginación, ventanas de fecha) y verificación de webhooks HMAC.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "exports": { ".": "./src/index.ts" }
+}

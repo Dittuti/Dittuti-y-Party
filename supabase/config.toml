@@ -1,0 +1,61 @@
+# Configuración del CLI de Supabase para Panel PAMT.
+project_id = "dituti-partyqueen"
+
+# `enabled = false`: vienen de effi-connect y no están en el contrato; no se publican en el proyecto del cliente.
+# Todas las funciones se autentican solas: token del cron (x-sync-token), firma de Effi, sesión del dueño o registro público.
+[functions.auto-convertir]
+enabled = false
+verify_jwt = false
+
+[functions.auto-vigilancia]
+verify_jwt = false
+
+# Llave de Effi desde la pantalla Conexiones: exige la sesión del dueño.
+[functions.configuracion]
+verify_jwt = false
+
+[functions.effi-sync]
+verify_jwt = false
+
+[functions.effi-ventas]
+verify_jwt = false
+
+[functions.effi-webhook]
+verify_jwt = false
+
+[functions.informe-diario]
+enabled = false
+verify_jwt = false
+
+[functions.informe-imagen]
+enabled = false
+entrypoint = "./functions/informe-imagen/index.tsx"
+verify_jwt = false
+
+[functions.meta-gasto]
+enabled = false
+verify_jwt = false
+
+[functions.novedades]
+verify_jwt = false
+
+[functions.proveeduria]
+enabled = false
+verify_jwt = false
+
+[functions.registro]
+verify_jwt = false
+
+[functions.trm-diaria]
+enabled = false
+verify_jwt = false
+
+# Tiendas Shopify de Dituti y Party Queen: formulario público contraentrega, aviso de pagos de Shopify (firma HMAC) y cron con token.
+[functions.cod-pedido]
+verify_jwt = false
+
+[functions.shopify-webhook]
+verify_jwt = false
+
+[functions.tiendas-sync]
+verify_jwt = false

@@ -1,0 +1,251 @@
+@import "tailwindcss";
+
+/* Tema claro del Panel PAMT, con los colores de los manuales de marca.
+   La base es neutra (las dos tiendas juntas); data-marca la cambia por la de Dittuti o Party Queen (components/tema-marca).
+   --blue es el color de acción y --blue-2 el de enlaces: conservan el nombre con el que ya los usan las pantallas. */
+:root {
+  --bg: #faf8f6;
+  --panel: #ffffff;
+  --panel-2: #f5f2ef;
+  --line: #e8e3de;
+  --line-strong: #d3ccc5;
+  --text: #161313;
+  --muted: #635c57;
+  --velo: #161313;
+  --blue: #1b1717;
+  --blue-2: #4a3f3a;
+  --sobre-accion: #ffffff;
+  --sobre-estado: #ffffff;
+  --cyan: #0b6e86;
+  --green: #1b6e43;
+  --amber: #935600;
+  --red: #c4242a;
+  --violeta: #7a4699;
+  --gris-estado: #7d756f;
+  /* Las marcas en listas, filtros y gráficas. El rosa del manual (#d0a1ba) no se distingue sobre blanco: aquí va más oscuro. */
+  --marca-dituti: #f2721b;
+  --marca-partyqueen: #b86f95;
+  --marca-otras: #8b827b;
+  --marca-sin: #c9c1b9;
+  --fuente-titulo: var(--font-poppins);
+}
+
+/* Dittuti: crema, naranja y lila; los textos sobre naranja van en negro porque el blanco no alcanza contraste. */
+[data-marca="dituti"] {
+  --bg: #fff9f3;
+  --panel-2: #fbf1ff;
+  --line: #f0e4d8;
+  --line-strong: #dfccba;
+  --text: #17110c;
+  --muted: #6b5f55;
+  --velo: #7a4699;
+  --blue: #f2721b;
+  --blue-2: #7a4699;
+  --sobre-accion: #17110c;
+  --fuente-titulo: var(--font-playfair);
+}
+
+/* Party Queen: blanco, rosa y negro. */
+[data-marca="partyqueen"] {
+  --bg: #fbf5f9;
+  --panel-2: #f6eaf1;
+  --line: #ead4e2;
+  --line-strong: #d0a1ba;
+  --text: #000000;
+  --muted: #6b574a;
+  --velo: #6b2f4e;
+  --blue: #000000;
+  --blue-2: #6b574a;
+  --fuente-titulo: var(--font-antonio);
+}
+
+/* En vivo es una sala de control: la red y los mapas se dibujan con luz sobre fondo oscuro. */
+[data-tema="oscuro"] {
+  color-scheme: dark;
+  --bg: #0c0a0a;
+  --panel: #141111;
+  --panel-2: #1b1717;
+  --line: rgb(255 255 255 / 0.09);
+  --line-strong: rgb(255 255 255 / 0.16);
+  --text: #f5f1ee;
+  --muted: #a79e98;
+  --velo: #ffffff;
+  --blue: #2f7bff;
+  --blue-2: #5aa2ff;
+  --sobre-accion: #ffffff;
+  --sobre-estado: #000000;
+  --cyan: #45c8ff;
+  --green: #2fd28f;
+  --amber: #ffb547;
+  --red: #ff5a6a;
+  --violeta: #b48cff;
+  --gris-estado: #6b7690;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-panel-2: var(--panel-2);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-velo: var(--velo);
+  --color-blue: var(--blue);
+  --color-blue-2: var(--blue-2);
+  --color-sobre-accion: var(--sobre-accion);
+  --color-sobre-estado: var(--sobre-estado);
+  --color-cyan: var(--cyan);
+  --color-green: var(--green);
+  --color-amber: var(--amber);
+  --color-red: var(--red);
+  --font-sans: var(--font-poppins);
+  --font-display: var(--fuente-titulo);
+  --font-mono: var(--font-cifras);
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-poppins), system-ui, sans-serif;
+  min-height: 100dvh;
+}
+
+:focus-visible {
+  outline: 2px solid var(--blue-2);
+  outline-offset: 2px;
+}
+
+/* Títulos como en cada manual: Party Queen en mayúsculas condensadas con aire entre letras. */
+[data-marca="partyqueen"] h1 {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+}
+.card-glow {
+  border-color: var(--line-strong);
+}
+
+.btn-primary {
+  background: var(--blue);
+  color: var(--sobre-accion);
+  transition: opacity 0.15s ease, transform 0.15s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.btn-primary:hover:not(:disabled) {
+  opacity: 0.88;
+}
+.btn-primary:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+/* Cifras con el mismo ancho, para que las columnas queden alineadas. */
+.num {
+  font-family: var(--font-cifras), var(--font-poppins), sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.tabla th {
+  font-weight: 500;
+  color: var(--muted);
+  text-align: left;
+  font-size: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.tabla td {
+  padding: 0.55rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.tabla tr:last-child td {
+  border-bottom: 0;
+}
+.tabla tbody tr:hover {
+  background: color-mix(in srgb, var(--velo) 4%, transparent);
+}
+
+@keyframes pulso {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.pulso {
+  animation: pulso 1.8s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulso { animation: none; }
+}
+
+/* ⚡ En vivo: un impulso viaja del país a su estado y el nodo late al recibirlo. */
+@keyframes viaje {
+  from { transform: translate(0, 0); opacity: 1; }
+  to { transform: translate(var(--dx), var(--dy)); opacity: 0.15; }
+}
+.viaje {
+  animation: viaje 1.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+@keyframes latido {
+  from { transform: scale(1); opacity: 0.8; }
+  to { transform: scale(2.6); opacity: 0; }
+}
+.latido {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: latido 1.2s ease-out forwards;
+}
+@keyframes respira {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.8; }
+}
+.respira {
+  animation: respira 3.2s ease-in-out infinite;
+}
+@keyframes entra {
+  from { opacity: 0; transform: translateY(-6px); background: color-mix(in srgb, var(--blue) 18%, transparent); }
+  to { opacity: 1; transform: none; background: transparent; }
+}
+.entra {
+  animation: entra 0.9s ease-out;
+}
+/* 🗺️ En vivo → mapa de un país: la red se acerca a la bandera y el mapa aparece desde el fondo, como un portal. */
+@keyframes zoom-pais {
+  to { transform: scale(3.2); opacity: 0; filter: blur(6px); }
+}
+.zoom-pais { animation: zoom-pais 0.55s cubic-bezier(0.6, 0, 0.9, 0.4) forwards; }
+@keyframes metaverso {
+  from { transform: scale(0.35); opacity: 0; filter: blur(10px) brightness(2); }
+  60% { opacity: 1; filter: blur(0) brightness(1.3); }
+  to { transform: none; opacity: 1; filter: none; }
+}
+.metaverso { animation: metaverso 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@media (prefers-reduced-motion: reduce) {
+  .viaje, .latido, .respira, .entra, .zoom-pais, .metaverso { animation: none; }
+}
+
+/* ⚡ En vivo: radar que barre, hexágonos que giran y datos que fluyen por las conexiones. */
+@keyframes gira { to { transform: rotate(360deg); } }
+.radar { animation: gira 9s linear infinite; }
+.gira { transform-box: fill-box; transform-origin: center; animation: gira 24s linear infinite; }
+@keyframes flujo { to { stroke-dashoffset: -24; } }
+.flujo { stroke-dasharray: 2 10; animation: flujo 0.9s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .radar, .gira, .flujo { animation: none; }
+}
+
+/* Barra para correr a la derecha las tablas anchas (Disponible en oficina): gruesa y visible para el mouse. */
+.barra-x { scrollbar-width: auto; scrollbar-color: var(--line-strong) var(--panel-2); }
+.barra-x::-webkit-scrollbar { height: 14px; }
+.barra-x::-webkit-scrollbar-track { background: var(--panel-2); }
+.barra-x::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 999px; border: 3px solid transparent; background-clip: padding-box; }
+.barra-x::-webkit-scrollbar-thumb:hover { background-color: var(--muted); }

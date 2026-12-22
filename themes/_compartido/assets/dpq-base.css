@@ -1,0 +1,137 @@
+/* Estilos comunes a las dos marcas (IA Master Tech · IMT-CTO-0007).
+   Solo lo que no depende de la identidad: puntos de color de los tonos, botón de WhatsApp, formulario de
+   mayoristas y ajustes de accesibilidad. Los colores salen de las variables del tema. */
+
+.dpq-tono-etiqueta {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.dpq-tono {
+  flex: none;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 50%;
+  border: 0.1rem solid rgba(var(--color-foreground), 0.45);
+  box-shadow: 0 0 0 0.1rem rgb(var(--color-background));
+}
+
+/* WhatsApp flotante: no tapa el contenido en móvil y respeta la barra inferior de iOS. */
+.dpq-whatsapp {
+  position: fixed;
+  right: 1.6rem;
+  bottom: calc(1.6rem + env(safe-area-inset-bottom, 0px));
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 4.8rem;
+  padding: 0 1.6rem 0 1.2rem;
+  border-radius: 999px;
+  background: #0b5d3b;
+  color: #fff;
+  font-size: 1.5rem;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 0.4rem 1.6rem rgba(0, 0, 0, 0.28);
+}
+
+.dpq-whatsapp:hover,
+.dpq-whatsapp:focus-visible {
+  background: #08472d;
+  color: #fff;
+}
+
+.dpq-whatsapp:focus-visible {
+  outline: 0.3rem solid #fff;
+  outline-offset: 0.2rem;
+  box-shadow: 0 0 0 0.6rem #0b5d3b;
+}
+
+.dpq-whatsapp svg {
+  flex: none;
+}
+
+@media screen and (max-width: 749px) {
+  .dpq-whatsapp__texto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .dpq-whatsapp {
+    padding: 0 1.2rem;
+    width: 4.8rem;
+    justify-content: center;
+  }
+}
+
+/* Formulario de mayoristas */
+.dpq-mayoristas__form {
+  display: grid;
+  gap: 1.4rem;
+  max-width: 64rem;
+}
+
+.dpq-mayoristas__campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.dpq-mayoristas__campo label {
+  font-weight: 600;
+  font-size: 1.4rem;
+}
+
+.dpq-mayoristas__campo input,
+.dpq-mayoristas__campo select,
+.dpq-mayoristas__campo textarea {
+  width: 100%;
+  min-height: 4.8rem;
+  padding: 0.8rem 1.2rem;
+  border: var(--inputs-border-width, 0.1rem) solid rgba(var(--color-foreground), 0.55);
+  border-radius: var(--inputs-radius, 0);
+  background: rgb(var(--color-background));
+  color: rgb(var(--color-foreground));
+  font: inherit;
+  font-size: 1.6rem;
+}
+
+.dpq-mayoristas__campo textarea {
+  min-height: 12rem;
+}
+
+.dpq-mayoristas__campo :focus-visible {
+  outline: 0.3rem solid rgb(var(--color-link, var(--color-foreground)));
+  outline-offset: 0.2rem;
+}
+
+.dpq-mayoristas__aviso {
+  padding: 1.2rem 1.6rem;
+  border: 0.1rem solid rgba(var(--color-foreground), 0.4);
+  border-radius: var(--inputs-radius, 0);
+}
+
+.dpq-mayoristas__aviso--error {
+  border-color: #b3261e;
+  color: #7a1712;
+  background: #fdecea;
+}
+
+.dpq-trampa {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dpq-marquesina__pista {
+    animation: none !important;
+  }
+}

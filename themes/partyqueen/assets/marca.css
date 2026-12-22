@@ -1,0 +1,136 @@
+/* Party Queen · divertido, auténtico y con actitud.
+   Paleta: negro, rosa #D0A1BA, rosa claro #EAD4E2, dorado #DEBB8C, taupe #947D6E.
+   Los colores principales viven en los esquemas de color del tema; aquí van los acabados.
+   Rosa y dorado se usan como fondo con texto negro. El taupe #947D6E no da contraste AA para texto pequeño sobre
+   blanco (3,9:1): se usa solo en líneas y detalles, y para texto la variante oscura --pq-taupe-texto (6,8:1). */
+
+:root {
+  --pq-negro: #000;
+  --pq-rosa: #d0a1ba;
+  --pq-rosa-claro: #ead4e2;
+  --pq-dorado: #debb8c;
+  --pq-taupe: #947d6e;
+  --pq-taupe-texto: #6b574a;
+}
+
+/* Botones cuadrados, en mayúsculas y con espaciado de letras */
+body .button,
+body .shopify-challenge__button,
+body .customer button {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 1.3rem;
+  font-weight: 600;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+body .button:not([disabled]):hover {
+  box-shadow: 0.4rem 0.4rem 0 var(--pq-rosa);
+  transform: translate(-0.2rem, -0.2rem);
+}
+
+/* Títulos de sección con carácter */
+body .title,
+body .collection-hero__title {
+  font-style: italic;
+}
+
+body .collection-list .card__heading,
+body .collection-list .card__heading a {
+  font-family: var(--dpq-fuente-acento, var(--font-body-family));
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* Tarjetas de producto: marco negro y sombra rosa dura */
+body .card--standard .card__inner {
+  border: 0.2rem solid var(--pq-negro);
+  box-shadow: 0.5rem 0.5rem 0 var(--pq-rosa);
+}
+
+body .card__information {
+  padding-top: 1.4rem;
+}
+
+body .price-item--regular,
+body .price-item--sale {
+  font-weight: 600;
+}
+
+body .badge {
+  font-family: var(--dpq-fuente-acento, var(--font-body-family));
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  border: 0.2rem solid var(--pq-negro);
+}
+
+/* Selector de tonos: cuadros con el punto de color */
+body .product-form__input input[type='radio'] + label {
+  min-height: 4.4rem;
+  padding: 0.8rem 1.4rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 1.3rem;
+}
+
+body .product-form__input input[type='radio']:checked + label {
+  background: var(--pq-negro);
+  color: #fff;
+  border-color: var(--pq-negro);
+  box-shadow: 0.3rem 0.3rem 0 var(--pq-rosa);
+}
+
+/* Cinta de frases */
+.pq-marquesina {
+  overflow: hidden;
+  border-top: 0.2rem solid var(--pq-negro);
+  border-bottom: 0.2rem solid var(--pq-negro);
+  color: rgb(var(--color-foreground));
+}
+
+.pq-marquesina__pista {
+  display: flex;
+  align-items: center;
+  gap: 2.4rem;
+  width: max-content;
+  padding: 1.2rem 0;
+  font-family: var(--dpq-fuente-acento, var(--font-body-family));
+  font-size: 1.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  animation: pq-marquesina var(--pq-velocidad, 30s) linear infinite;
+}
+
+.pq-marquesina:hover .pq-marquesina__pista,
+.pq-marquesina:focus-within .pq-marquesina__pista {
+  animation-play-state: paused;
+}
+
+.pq-marquesina__item {
+  white-space: nowrap;
+}
+
+@keyframes pq-marquesina {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pq-marquesina__pista {
+    flex-wrap: wrap;
+    width: auto;
+    justify-content: center;
+    animation: none;
+  }
+
+  .pq-marquesina__pista [aria-hidden='true'] {
+    display: none;
+  }
+
+  body .button,
+  body .button:not([disabled]):hover {
+    transition: none;
+    transform: none;
+  }
+}

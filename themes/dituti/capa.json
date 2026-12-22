@@ -1,0 +1,18 @@
+{
+  "descripcion": "Capa de marca: identidad (colores, tipografías, formas), plantillas y secciones propias sobre Dawn y la capa compartida.",
+  "sobrescribe": [
+    "config/settings_data.json",
+    "sections/header-group.json",
+    "sections/footer-group.json",
+    "templates/index.json",
+    "templates/product.json",
+    "templates/collection.json",
+    "templates/cart.json",
+    "templates/page.contact.json"
+  ],
+  "requeridos": [
+    "assets/marca.css",
+    "templates/page.mayoristas.json"
+  ],
+  "parches": []
+}

@@ -1,0 +1,27 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-page",
+      "settings": {
+        "padding_top": 36,
+        "padding_bottom": 0
+      }
+    },
+    "formulario": {
+      "type": "mayoristas-form",
+      "settings": {
+        "titulo": "",
+        "tamano_titulo": "h2",
+        "texto": "<p>Cuéntanos qué necesitas y te respondemos por WhatsApp con las condiciones para mayoristas.</p>",
+        "texto_boton": "Enviar solicitud",
+        "mensaje_exito": "¡Gracias! Recibimos tu solicitud y te escribimos pronto.",
+        "padding_top": 12,
+        "padding_bottom": 48
+      }
+    }
+  },
+  "order": [
+    "main",
+    "formulario"
+  ]
+}

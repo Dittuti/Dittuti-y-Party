@@ -1,0 +1,256 @@
+{
+  "sections": {
+    "banner": {
+      "type": "image-banner",
+      "blocks": {
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "Belleza al por mayor y al detal",
+            "heading_size": "h0"
+          }
+        },
+        "text": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Cepillos, desenredantes, bambú, maletas de maquillaje y masajeadores. Pagas al recibir.</p>",
+            "text_style": "body"
+          }
+        },
+        "botones": {
+          "type": "buttons",
+          "settings": {
+            "button_label_1": "¡Comprar ahora!",
+            "button_link_1": "shopify://collections/all",
+            "button_style_secondary_1": false,
+            "button_label_2": "Compra por mayor",
+            "button_link_2": "shopify://pages/mayoristas",
+            "button_style_secondary_2": true
+          }
+        }
+      },
+      "settings": {
+        "image_overlay_opacity": 0,
+        "image_height": "large",
+        "image_behavior": "none",
+        "desktop_content_position": "middle-left",
+        "desktop_content_alignment": "left",
+        "show_text_box": true,
+        "color_scheme": "scheme-2",
+        "stack_images_on_mobile": true,
+        "mobile_content_alignment": "left",
+        "show_text_below": true
+      },
+      "block_order": [
+        "heading",
+        "text",
+        "botones"
+      ]
+    },
+    "ruta": {
+      "type": "dituti-ruta-dual",
+      "blocks": {
+        "detal": {
+          "type": "ruta",
+          "settings": {
+            "titulo": "Para ti",
+            "texto": "Compra una o varias unidades y paga cuando lo recibas.",
+            "boton": "Comprar al detal",
+            "enlace": "shopify://collections/all",
+            "esquema": "scheme-3"
+          }
+        },
+        "mayor": {
+          "type": "ruta",
+          "settings": {
+            "titulo": "Para tu negocio",
+            "texto": "Compra al por mayor para tu tienda, salón o emprendimiento.",
+            "boton": "Compra por mayor",
+            "enlace": "shopify://pages/mayoristas",
+            "esquema": "scheme-5"
+          }
+        }
+      },
+      "settings": {
+        "titulo": "¿Cómo quieres comprar?"
+      },
+      "block_order": [
+        "detal",
+        "mayor"
+      ]
+    },
+    "categorias": {
+      "type": "collection-list",
+      "settings": {
+        "title": "Compra por categoría",
+        "heading_size": "h1",
+        "image_ratio": "square",
+        "columns_desktop": 5,
+        "color_scheme": "scheme-1",
+        "show_view_all": false,
+        "columns_mobile": "2",
+        "swipe_on_mobile": false,
+        "padding_top": 40,
+        "padding_bottom": 40
+      },
+      "blocks": {
+        "cat1": {
+          "type": "featured_collection",
+          "settings": {}
+        },
+        "cat2": {
+          "type": "featured_collection",
+          "settings": {}
+        },
+        "cat3": {
+          "type": "featured_collection",
+          "settings": {}
+        },
+        "cat4": {
+          "type": "featured_collection",
+          "settings": {}
+        },
+        "cat5": {
+          "type": "featured_collection",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "cat1",
+        "cat2",
+        "cat3",
+        "cat4",
+        "cat5"
+      ]
+    },
+    "destacados": {
+      "type": "featured-collection",
+      "settings": {
+        "title": "Más vendidos",
+        "heading_size": "h1",
+        "description": "",
+        "show_description": false,
+        "columns_desktop": 4,
+        "enable_desktop_slider": false,
+        "full_width": false,
+        "show_view_all": true,
+        "view_all_style": "solid",
+        "color_scheme": "scheme-1",
+        "image_ratio": "square",
+        "image_shape": "default",
+        "show_secondary_image": false,
+        "show_vendor": false,
+        "show_rating": false,
+        "quick_add": "none",
+        "columns_mobile": "2",
+        "swipe_on_mobile": false,
+        "products_to_show": 8,
+        "padding_top": 36,
+        "padding_bottom": 36
+      }
+    },
+    "beneficios": {
+      "type": "multicolumn",
+      "settings": {
+        "title": "",
+        "heading_size": "h2",
+        "image_width": "third",
+        "image_ratio": "adapt",
+        "button_label": "",
+        "button_link": "",
+        "columns_desktop": 3,
+        "column_alignment": "center",
+        "background_style": "none",
+        "color_scheme": "scheme-2",
+        "columns_mobile": "1",
+        "swipe_on_mobile": false,
+        "padding_top": 40,
+        "padding_bottom": 40
+      },
+      "blocks": {
+        "col1": {
+          "type": "column",
+          "settings": {
+            "title": "Pagas al recibir",
+            "text": "<p>Pides en línea y pagas cuando llega tu pedido.</p>",
+            "link_label": "",
+            "link": ""
+          }
+        },
+        "col2": {
+          "type": "column",
+          "settings": {
+            "title": "Al por mayor y al detal",
+            "text": "<p>Compra una unidad o para tu negocio.</p>",
+            "link_label": "",
+            "link": ""
+          }
+        },
+        "col3": {
+          "type": "column",
+          "settings": {
+            "title": "Personalización",
+            "text": "<p>Consulta por productos personalizados.</p>",
+            "link_label": "",
+            "link": ""
+          }
+        }
+      },
+      "block_order": [
+        "col1",
+        "col2",
+        "col3"
+      ]
+    },
+    "mayoristas": {
+      "type": "rich-text",
+      "blocks": {
+        "titulo": {
+          "type": "heading",
+          "settings": {
+            "heading": "¿Vendes productos de belleza?",
+            "heading_size": "h1"
+          }
+        },
+        "texto": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Escríbenos y te contamos cómo comprar al por mayor.</p>"
+          }
+        },
+        "boton": {
+          "type": "button",
+          "settings": {
+            "button_label": "Quiero comprar por mayor",
+            "button_link": "shopify://pages/mayoristas",
+            "button_style_secondary": false,
+            "button_label_2": "",
+            "button_link_2": "",
+            "button_style_secondary_2": false
+          }
+        }
+      },
+      "settings": {
+        "desktop_content_position": "center",
+        "content_alignment": "center",
+        "color_scheme": "scheme-5",
+        "full_width": true,
+        "padding_top": 52,
+        "padding_bottom": 56
+      },
+      "block_order": [
+        "titulo",
+        "texto",
+        "boton"
+      ]
+    }
+  },
+  "order": [
+    "banner",
+    "ruta",
+    "categorias",
+    "destacados",
+    "beneficios",
+    "mayoristas"
+  ]
+}
