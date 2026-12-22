@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Eye, EyeOff } from "lucide-react";
 
-// Registro con nombre, cédula, correo y clave. La función `registro` crea la cuenta como pendiente: no ve nada
+// Registro con nombre, cédula (opcional), correo y clave. La función `registro` crea la cuenta como pendiente: no ve nada
 // hasta que el dueño la apruebe en Usuarios y permisos.
 export function RegistroForm() {
   const [datos, setDatos] = useState({ nombre: "", cedula: "", email: "", clave: "", sitio: "" });
@@ -50,8 +50,8 @@ export function RegistroForm() {
         <input required autoComplete="name" value={datos.nombre} onChange={cambiar("nombre")} className={campo} />
       </label>
       <label className="block">
-        <span className="text-xs text-muted">Cédula o documento</span>
-        <input required inputMode="numeric" value={datos.cedula} onChange={cambiar("cedula")} className={campo} />
+        <span className="text-xs text-muted">Cédula o documento (opcional)</span>
+        <input inputMode="numeric" value={datos.cedula} onChange={cambiar("cedula")} className={campo} />
       </label>
       <label className="block">
         <span className="text-xs text-muted">Correo</span>

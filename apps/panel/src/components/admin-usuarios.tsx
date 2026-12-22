@@ -8,7 +8,7 @@ import { haceCuanto } from "@/lib/formato";
 import { MODULOS, ROLES, type Rol } from "@/lib/modulos";
 
 // Administración de usuarios (solo el dueño). Flujo:
-// 1. La persona abre el link /registro y deja nombre, cédula, correo y clave → queda "pendiente" sin ver nada.
+// 1. La persona abre el link /registro y deja nombre, correo, clave y, si quiere, cédula → queda "pendiente" sin ver nada.
 // 2. Aquí el dueño la aprueba con acceso total (todas las pantallas) o por módulos, o la rechaza.
 // 3. Después puede editar su acceso o desactivarla. Las confirmaciones van en la misma pantalla (el navegador de la
 //    app bloquea las ventanas de confirmación).
@@ -52,7 +52,7 @@ export function AdminUsuarios({ datos, yo }: { datos: DatosAdmin; yo: string }) 
         <div className="flex size-11 items-center justify-center rounded-xl bg-blue/15 text-blue-2"><Link2 size={20} /></div>
         <div className="min-w-0 flex-1">
           <div className="font-semibold">Link de registro</div>
-          <div className="text-xs text-muted">Envíalo por WhatsApp o correo a tu equipo. Cada persona se registra con nombre, cédula, correo y clave.</div>
+          <div className="text-xs text-muted">Envíalo por WhatsApp o correo a tu equipo. Cada persona se registra con nombre, correo y clave.</div>
           <div className="mt-2 font-mono text-sm text-blue-2 break-all">{link}</div>
         </div>
         <button onClick={copiar} className="inline-flex items-center gap-2 rounded-full border border-blue/50 bg-blue/15 px-4 py-2 text-sm font-semibold hover:bg-blue/25">
@@ -274,7 +274,7 @@ function Manual() {
         <div className="font-semibold">Paso a paso</div>
         <ol className="list-decimal space-y-1 pl-5 text-muted">
           <li>Copia el <b className="text-text">link de registro</b> y envíaselo a la persona.</li>
-          <li>Ella se registra con <b className="text-text">nombre, cédula, correo y clave</b>. Queda pendiente y no ve nada.</li>
+          <li>Ella se registra con <b className="text-text">nombre, correo y clave</b>. Queda pendiente y no ve nada.</li>
           <li>Su solicitud aparece aquí en <b className="text-text">Solicitudes por aprobar</b>.</li>
           <li>Eliges <b className="text-text">qué puede ver</b>, y pulsas <b className="text-text">Aprobar y dar acceso</b>.</li>
           <li>La persona entra con su correo y clave y solo ve lo que le diste. Puedes cambiarlo o desactivarla cuando quieras.</li>

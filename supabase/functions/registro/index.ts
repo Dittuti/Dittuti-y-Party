@@ -1,6 +1,6 @@
 // registro: alta de usuarios desde el link /registro de la Torre (pública, sin sesión).
-// POST { nombre, cedula, email, clave } → crea la cuenta YA confirmada (el correo de confirmación de Supabase no le
-// llega a gente externa) con nombre y cédula en sus datos; el trigger app_nuevo_usuario la deja como 'pendiente',
+// POST { nombre, cedula?, email, clave } → crea la cuenta YA confirmada (el correo de confirmación de Supabase no le
+// llega a gente externa) con nombre (y cédula, si la dio) en sus datos; el trigger app_nuevo_usuario la deja como 'pendiente',
 // sin acceso a nada, hasta que el dueño la apruebe en /usuarios.
 // Freno contra abuso: un campo trampa (`sitio`) y un máximo de solicitudes pendientes nuevas por hora.
 
@@ -27,7 +27,7 @@ Deno.serve(async (req) => {
   const email = String(b.email ?? '').trim().toLowerCase();
   const clave = String(b.clave ?? '');
   if (nombre.length < 3 || nombre.length > 120) return json(400, { ok: false, mensaje: 'Escribe tu nombre completo.' });
-  if (!/^[A-Za-z0-9-]{5,20}$/.test(cedula)) return json(400, { ok: false, mensaje: 'Escribe tu número de cédula o documento (solo números y letras).' });
+  if (cedula && !/^[A-Za-z0-9-]{5,20}$/.test(cedula)) return json(400, { ok: false, mensaje: 'Escribe tu número de cédula o documento (solo números y letras).' });
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json(400, { ok: false, mensaje: 'Escribe un correo válido.' });
   if (clave.length < 8) return json(400, { ok: false, mensaje: 'La clave debe tener mínimo 8 caracteres.' });
 
@@ -40,7 +40,7 @@ Deno.serve(async (req) => {
   const res = await fetch(`${SUPABASE_URL}/auth/v1/admin/users`, {
     method: 'POST',
     headers: cab,
-    body: JSON.stringify({ email, password: clave, email_confirm: true, user_metadata: { nombre, cedula } }),
+    body: JSON.stringify({ email, password: clave, email_confirm: true, user_metadata: cedula ? { nombre, cedula } : { nombre } }),
   });
   if (!res.ok) {
     const t = await res.text();
