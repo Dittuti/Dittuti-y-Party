@@ -32,6 +32,8 @@ export interface RegistroPedido {
 
 export interface DepsCod {
   buscarPorLlave(llave: string): Promise<RegistroPedido | null>;
+  /** Reserva la llave antes de crear nada; false si otro envío con la misma llave ya la tiene. */
+  reservar(llave: string, marca: string): Promise<boolean>;
   guardar(r: RegistroPedido): Promise<void>;
   cotizar(variantIds: string[]): Promise<VarianteCotizada[]>;
   envio(marca: string, departamento: string, ciudad: string, subtotal: number): { titulo: string; valor: number };
@@ -54,6 +56,9 @@ export async function procesarPedidoCod(entrada: unknown, deps: DepsCod): Promis
 
   const previo = await deps.buscarPorLlave(d.llave);
   if (previo?.shopifyNombre) return { status: 200, cuerpo: { ok: true, pedido: previo.shopifyNombre, repetido: true } };
+  if (!(await deps.reservar(d.llave, d.marca))) {
+    return { status: 409, cuerpo: { ok: false, errores: { _: 'Tu pedido ya se está registrando. Espera unos segundos.' } } };
+  }
 
   const cotizadas = await deps.cotizar(d.lineas.map((l) => l.variantId));
   const porId = new Map(cotizadas.map((c) => [c.variantId, c]));

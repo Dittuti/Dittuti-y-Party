@@ -15,10 +15,10 @@
 9. ~~**Entorno**~~: hecho el 14-dic-2026 (`pnpm-lock.yaml`, tipos, pruebas y build del panel en el nodo `casa`).
 10. **Temas**: capas de marca, contraentrega, analítica, mayoristas y legales en borrador; `pnpm temas` los arma y
     `pnpm temas:revisar` los revisa. Falta verlos en una tienda real.
-11. **Límite por IP del formulario**: `cod-pedido` toma la primera dirección de `x-forwarded-for`, que quien ataca puede inventar. Frena
-    descuidos, no un ataque. Comprobar en el proyecto real qué cabecera pone Supabase y usar esa; si hay abuso, sumar un captcha.
-12. **Dos envíos simultáneos con la misma llave**: el registro se guarda después de crear el pedido, así que dos peticiones en el mismo
-    instante podrían crear dos pedidos en Shopify. El botón se bloquea al primer clic. Cerrarlo del todo exige reservar la llave antes.
+11. ~~**Límite por IP del formulario**~~: comprobado en el proyecto real el 21-dic-2026: Supabase reemplaza el `X-Forwarded-For` que
+    manda el navegador y pone la IP real en `sb-forwarded-for`, que es la que usa `cod-pedido`. Si hay abuso, sumar un captcha.
+12. ~~**Dos envíos simultáneos con la misma llave**~~: hecho el 21-dic-2026. `cod_reservar` aparta la llave antes de crear el pedido en
+    Shopify; el segundo envío recibe 409. Un intento que falló se puede repetir, y una reserva de más de 2 minutos se retoma.
 13. **Publicidad**: el gasto entra por archivos del administrador de anuncios. La conexión por API no está en el contrato.
 14. **Releasit**: el código reconoce sus pedidos por la app, la etiqueta o la pasarela, pero falta ver uno real. Con el primer pedido de
     prueba confirmar esas huellas, que lleguen departamento y ciudad, y qué hace con las ofertas posteriores (¿mismo pedido u otro?).

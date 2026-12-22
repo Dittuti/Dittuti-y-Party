@@ -32,8 +32,14 @@ describe('validación', () => {
 function depsFalsas(opciones: { effiFalla?: boolean; effiConfig?: boolean; shopifyFalla?: boolean; agotado?: boolean } = {}) {
   const guardados: RegistroPedido[] = [];
   const creados: unknown[] = [];
+  const reservadas = new Set<string>();
   const deps: DepsCod = {
     buscarPorLlave: async (l) => guardados.find((g) => g.llave === l && g.shopifyNombre) ?? null,
+    reservar: async (l) => {
+      const libre = !reservadas.has(l) || guardados.some((g) => g.llave === l && g.estado === 'error' && !g.shopifyId);
+      reservadas.add(l);
+      return libre;
+    },
     guardar: async (r) => { guardados.push(r); },
     cotizar: async (ids) => ids.map((variantId) => ({ variantId, precio: 20000, disponible: !opciones.agotado, titulo: 'Globos x50' })),
     envio: () => ({ titulo: 'Envío', valor: 10000 }),
@@ -80,6 +86,19 @@ describe('procesarPedidoCod', () => {
     const config = depsFalsas({ effiFalla: true, effiConfig: true });
     await procesarPedidoCod(base, config.deps);
     expect(config.guardados.at(-1)).toMatchObject({ estado: 'effi_pendiente', intentosEffi: 0 });
+  });
+  it('dos envíos simultáneos con la misma llave crean un solo pedido', async () => {
+    const { deps, creados } = depsFalsas();
+    const [a, b] = await Promise.all([procesarPedidoCod(base, deps), procesarPedidoCod(base, deps)]);
+    expect(creados).toHaveLength(1);
+    expect([a.status, b.status].sort()).toEqual([200, 409]);
+  });
+  it('si Shopify falló, la misma llave se puede reintentar', async () => {
+    const { deps, creados } = depsFalsas();
+    const caido = { ...deps, crearPedidoShopify: async () => { throw new Error('caído'); } };
+    expect((await procesarPedidoCod(base, caido)).status).toBe(502);
+    expect((await procesarPedidoCod(base, deps)).status).toBe(200);
+    expect(creados).toHaveLength(1);
   });
   it('agotado devuelve 409 y Shopify caído 502', async () => {
     expect((await procesarPedidoCod(base, depsFalsas({ agotado: true }).deps)).status).toBe(409);

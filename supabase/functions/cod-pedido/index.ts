@@ -43,7 +43,9 @@ Deno.serve(async (req) => {
   let entrada: Record<string, unknown>;
   try { entrada = JSON.parse(texto); } catch { return json(400, { ok: false, errores: { _: 'JSON inválido' } }); }
 
-  const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'sin-ip';
+  // IP que pone el borde de Supabase. Comprobado en el proyecto real (21-dic-2026): un X-Forwarded-For inventado no llega a la función.
+  const ip = req.headers.get('sb-forwarded-for')?.trim() || req.headers.get('cf-connecting-ip')?.trim()
+    || req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'sin-ip';
   if (!(await rpc('cod_permitir', { p_ip_hash: await hashIp(ip) }))) return json(429, { ok: false, errores: { _: 'Demasiados intentos. Espera unos minutos.' } });
 
   const marca = String(entrada.marca ?? '');
@@ -56,6 +58,7 @@ Deno.serve(async (req) => {
       const [r] = await sb(`cod_pedidos?llave=eq.${encodeURIComponent(llave)}&select=*`);
       return r ? { llave: r.llave, marca: r.marca, estado: r.estado, shopifyId: r.shopify_id, shopifyNombre: r.shopify_nombre } : null;
     },
+    reservar: async (llave, marca) => Boolean(await rpc('cod_reservar', { p_llave: llave, p_marca: marca })),
     async guardar(r) {
       await sb('cod_pedidos?on_conflict=llave', {
         method: 'POST',
