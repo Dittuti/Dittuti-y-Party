@@ -4,6 +4,8 @@ import { dias, dinero, entero, fechaHora } from "@/lib/formato";
 import { infoCuenta } from "@/lib/paises";
 import { Encabezado } from "@/components/encabezado";
 import { Panel, TablaScroll, Vacio } from "@/components/ui";
+import { DineroDeEffi } from "@/components/dinero-effi";
+import { getFuentes } from "@/lib/effi";
 import { FlujoDinero } from "./flujo";
 
 type Linea = { cuenta: string; divisa: string; grupo: "ingreso" | "egreso" | "reversion" | "caja"; linea: string; movimientos: number; total: number };
@@ -15,7 +17,10 @@ const ORDEN = ["Recaudo de venta", "Indemnizaciones", "Crédito revertido", "Cos
 
 export default async function DineroPage({ searchParams }: PageProps<"/dinero">) {
   await exigirModulo("dinero");
-  const f = leerFiltros(await searchParams);
+  const sp = await searchParams;
+  const fuentes = await getFuentes();
+  if (!fuentes.wallet && !fuentes.guias) return <DineroDeEffi sp={sp} />;
+  const f = leerFiltros(sp);
   const supabase = await createClient();
   const [{ data: w, error }, { data: wd }, { data: sl }, { data: tr }] = await Promise.all([
     supabase.rpc("kpi_wallet", rpcArgs(f)),

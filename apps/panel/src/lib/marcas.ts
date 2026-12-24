@@ -16,5 +16,5 @@ export const esMarca = (x: unknown): x is MarcaId => MARCAS.some((m) => m.id ===
 export const infoMarca = (id: string) => GRUPOS.find((m) => m.id === id) ?? { id, nombre: id, color: "var(--muted)" };
 
 // Pantallas cuyos datos cambian con ?marca=. En las demás la marca solo cambia los colores, y el menú lo avisa.
-const CON_MARCA = ["/ventas", "/pedidos"];
-export const filtraPorMarca = (ruta: string) => CON_MARCA.some((r) => ruta === r || ruta.startsWith(`${r}/`));
+const CON_MARCA = ["/", "/ventas", "/pedidos"];
+export const filtraPorMarca = (ruta: string) => CON_MARCA.some((r) => ruta === r || (r !== "/" && ruta.startsWith(`${r}/`)));

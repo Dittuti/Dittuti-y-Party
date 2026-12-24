@@ -7,10 +7,10 @@ import type { Rango } from "@/lib/filtros";
 import { MARCAS } from "@/lib/marcas";
 import { SelectorFechas } from "./selector-fechas";
 
-// Fechas, marca y búsqueda de Pedidos y Ventas (Ventas no tiene búsqueda). Todo queda en la dirección: se puede compartir o volver atrás.
+// Fechas, marca y búsqueda de Pedidos y Ventas. Todo queda en la dirección: se puede compartir o volver atrás.
 // Cambiar cualquier filtro vuelve a la primera página.
-export function FiltrosPedidos({ rangos, hoy, desde, hasta, marca, buscar }: {
-  rangos: Rango[]; hoy: string; desde: string; hasta: string; marca: string | null; buscar?: string;
+export function FiltrosPedidos({ rangos, hoy, desde, hasta, marca, buscar, ayuda = "Pedido, orden o guía", minimo }: {
+  rangos: Rango[]; hoy: string; desde: string; hasta: string; marca: string | null; buscar?: string; ayuda?: string; minimo?: string;
 }) {
   const router = useRouter();
   const path = usePathname();
@@ -36,7 +36,7 @@ export function FiltrosPedidos({ rangos, hoy, desde, hasta, marca, buscar }: {
 
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <SelectorFechas desde={desde} hasta={hasta} rangos={rangos} hoy={hoy} onAplicar={(d, h) => ir({ d, h })} />
+      <SelectorFechas desde={desde} hasta={hasta} rangos={rangos} hoy={hoy} minimo={minimo} onAplicar={(d, h) => ir({ d, h })} />
       {/* En pantallas grandes la marca se elige en el menú, que siempre está a la vista. */}
       <div className="flex flex-wrap items-center gap-1.5 lg:hidden" role="radiogroup" aria-label="Marca">
         {opcion(null, "Las dos")}
@@ -44,7 +44,7 @@ export function FiltrosPedidos({ rangos, hoy, desde, hasta, marca, buscar }: {
       </div>
       {buscar != null && <form role="search" onSubmit={(e) => { e.preventDefault(); ir({ q: texto.trim() || null }); }} className="relative w-full sm:ml-auto sm:w-72">
         <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" aria-hidden />
-        <input value={texto} onChange={(e) => setTexto(e.target.value)} aria-label="Buscar por pedido, orden o guía" placeholder="Pedido, orden o guía"
+        <input value={texto} onChange={(e) => setTexto(e.target.value)} aria-label={`Buscar por ${ayuda.toLowerCase()}`} placeholder={ayuda}
           className="h-10 w-full rounded-full border border-line bg-velo/[0.03] pl-9 pr-10 text-sm placeholder:text-muted" />
         {texto && (
           <button type="button" aria-label="Borrar búsqueda" onClick={() => { setTexto(""); if (buscar) ir({ q: null }); }}

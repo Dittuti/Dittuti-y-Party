@@ -18,11 +18,11 @@ export default async function SyncPage() {
   const u = await getUsuario();
   if (u?.rol !== "owner") redirect("/");
   const supabase = await createClient();
-  const [{ data: estado }, { data: jobs }, { data: runs }, { count: webhooks }] = await Promise.all([
+  const [{ data: estado }, { data: jobs }, { data: runs }, { data: avisos, count: webhooks }] = await Promise.all([
     supabase.from("effi_sync_state").select("cuenta,recurso,cursor_utc,ultimo_ok,ultimo_error,filas_ultima").order("cuenta").order("recurso"),
     supabase.from("effi_sync_jobs").select("id,cuenta,recurso,desde_utc,hasta_utc,avance_utc,estado,filas,error").order("id", { ascending: false }).limit(40),
     supabase.from("effi_sync_runs").select("id,inicio,fin,resumen").order("id", { ascending: false }).limit(15),
-    supabase.from("effi_webhook_events").select("id", { count: "exact", head: true }),
+    supabase.from("effi_webhook_events").select("recibido_en", { count: "exact" }).order("id", { ascending: false }).limit(1),
   ]);
 
   return (
@@ -30,7 +30,7 @@ export default async function SyncPage() {
       <div className="mb-6">
         <h1 className="font-display text-3xl font-semibold tracking-tight">Estado de los datos</h1>
         <p className="text-sm text-muted mt-1.5">
-          Effi → Supabase cada minuto por API. Webhooks recibidos: {entero(webhooks ?? 0)} (Effi aún no los envía).
+          Effi → Supabase cada minuto por API. {webhooks ? `Avisos inmediatos de Effi: ${entero(webhooks)}, el último ${haceCuanto(avisos?.[0]?.recibido_en)}.` : "Effi todavía no ha enviado avisos inmediatos."}
         </p>
       </div>
 

@@ -8,11 +8,14 @@ import { ResumenDiario } from "@/components/resumen-diario";
 import { FeedEstados } from "@/components/feed";
 import { EstadoPyG } from "@/components/estado-pyg";
 import { CuadrosDatos } from "@/components/cuadros-datos";
+import { DatosDeEffi } from "@/components/datos-effi";
+import { getFuentes } from "@/lib/effi";
 
 // 📊 Datos: un país a la vez (nunca se suman países).
 export default async function DatosPage({ searchParams }: PageProps<"/">) {
   await exigirModulo("resumen");
   const sp = await searchParams;
+  if (!(await getFuentes()).guias) return <DatosDeEffi sp={sp} />;
   const f = leerFiltros(sp);
   const cuenta = f.cuentas?.[0] ?? "";
   const pais = infoCuenta(cuenta);

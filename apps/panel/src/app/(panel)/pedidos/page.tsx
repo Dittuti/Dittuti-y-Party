@@ -7,6 +7,8 @@ import { SITUACIONES, efectividad, enlacePedido, infoSituacion, type DatosPedido
 import type { Tienda } from "@/lib/conexiones";
 import { FiltrosPedidos } from "@/components/filtros-pedidos";
 import { Marca } from "@/components/marca";
+import { OrdenesDeEffi } from "@/components/ordenes-effi";
+import { getFuentes } from "@/lib/effi";
 import { Panel, TablaScroll, Vacio } from "@/components/ui";
 
 const ORIGEN = { contraentrega: "Contraentrega", en_linea: "Pago en línea" } as const;
@@ -15,6 +17,7 @@ const ORIGEN = { contraentrega: "Contraentrega", en_linea: "Pago en línea" } as
 export default async function PedidosPage({ searchParams }: PageProps<"/pedidos">) {
   await exigirModulo("pedidos");
   const sp = await searchParams;
+  if (!(await getFuentes()).tienda) return <OrdenesDeEffi sp={sp} />;
   const hoy = hoyBogota();
   const { desde, hasta } = leerFiltros({ ...sp, d: sp.d ?? sumarDias(hoy, -29), h: sp.h ?? hoy });
   const marca = esMarca(sp.marca) ? sp.marca : null;

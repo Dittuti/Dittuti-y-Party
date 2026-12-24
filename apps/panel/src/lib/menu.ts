@@ -14,22 +14,23 @@ export type ItemMenu = {
   soloOwner?: boolean;
   soloSocios?: boolean; // solo el dueño y quienes tienen acceso total (no empleados, aunque tengan el módulo)
   modulo?: ModuloId;
+  conGuias?: boolean; // solo tiene datos si en Effi hay guías de transporte
 };
 
 export const MENU_PRINCIPAL: ItemMenu[] = [
   { href: "/ventas", label: "Ventas", icono: Tag, modulo: "pedidos" },
   { href: "/pedidos", label: "Pedidos", icono: ShoppingBag, modulo: "pedidos" },
   { href: "/", label: "Datos", icono: ChartColumn, modulo: "resumen" },
-  { href: "/novedades", label: "Novedades", icono: TriangleAlert, modulo: "novedades" },
-  { href: "/guias", label: "Transportadoras", icono: Truck, modulo: "guias" },
+  { href: "/novedades", label: "Novedades", icono: TriangleAlert, modulo: "novedades", conGuias: true },
+  { href: "/guias", label: "Transportadoras", icono: Truck, modulo: "guias", conGuias: true },
   { href: "/publicidad", label: "Publicidad", icono: Megaphone, modulo: "resumen", soloSocios: true },
   { href: "/lucidbot", label: "LucidBot", icono: MessageCircle, modulo: "pedidos" },
 ];
 
 export const MENU_DINERO: ItemMenu[] = [
-  { href: "/dinero", label: "Wallet y PyG", icono: Wallet, modulo: "dinero" },
-  { href: "/wallet-en-vivo", label: "Wallet en vivo", icono: WalletCards, modulo: "dinero" },
-  { href: "/sin-liquidar", label: "Guías sin liquidar", icono: Hourglass, modulo: "dinero" },
+  { href: "/dinero", label: "Dinero", icono: Wallet, modulo: "dinero" },
+  { href: "/wallet-en-vivo", label: "Wallet en vivo", icono: WalletCards, modulo: "dinero", conGuias: true },
+  { href: "/sin-liquidar", label: "Guías sin liquidar", icono: Hourglass, modulo: "dinero", conGuias: true },
 ];
 
 export const MENU_AYUDA: ItemMenu[] = [{ href: "/glosario", label: "Glosario", icono: BookOpen }];

@@ -10,8 +10,9 @@ import { Logo } from "./ui";
 import { Salir } from "./salir";
 import { SelectorMarca } from "./selector-marca";
 
-export function Sidebar({ acceso, email, ultimoSync, porAceptar = 0 }: {
+export function Sidebar({ acceso, email, ultimoSync, porAceptar = 0, hayGuias }: {
   acceso: Acceso; email: string; ultimoSync: string;
+  hayGuias: boolean;
   porAceptar?: number; // registros nuevos esperando que el dueño los acepte
 }) {
   const esOwner = acceso.rol === "owner";
@@ -23,6 +24,7 @@ export function Sidebar({ acceso, email, ultimoSync, porAceptar = 0 }: {
   useEffect(() => setAbierto(false), [path]);
 
   const item = (it: ItemMenu) => {
+    if (it.conGuias && !hayGuias) return null;
     if (it.soloOwner && !esOwner) return null;
     if (it.soloSocios && !esSocio(acceso)) return null;
     if (it.modulo && !tieneModulo(acceso, it.modulo)) return null;
@@ -48,7 +50,7 @@ export function Sidebar({ acceso, email, ultimoSync, porAceptar = 0 }: {
       <div className="flex items-center gap-2.5 px-3 pt-5 pb-4">
         <Logo />
         <div className="flex-1 whitespace-nowrap font-display text-sm font-semibold tracking-tight">Panel PAMT</div>
-        {tieneModulo(acceso, "guias") && <Link href="/en-vivo" title="Ver la operación en vivo"
+        {hayGuias && tieneModulo(acceso, "guias") && <Link href="/en-vivo" title="Ver la operación en vivo"
           className={`shrink-0 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
             path.startsWith("/en-vivo") ? "border-red/60 bg-red/15 text-text" : "border-red/40 text-red hover:bg-red/10"
           }`}>

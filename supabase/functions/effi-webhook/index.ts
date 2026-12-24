@@ -3,7 +3,7 @@
 //
 // El aviso se guarda en effi_webhook_events y se responde 2xx en milisegundos (Effi exige < 5 s). No se confía en su
 // contenido: en segundo plano se dispara el sync (guías, estados, novedades, wallet) o la vigilancia del agente
-// (órdenes y remisiones), que vuelven a consultar la API con la API key de la cuenta. Así el cambio aparece en
+// y la pantalla de Ventas (órdenes y remisiones), que vuelven a consultar la API con la API key de la cuenta. Así el cambio aparece en
 // segundos en lugar de esperar al cron, y un aviso falso no puede meter datos.
 // Si la cuenta guardó algún secreto de webhook (effi_set_webhook_secreto), se exige firma X-Effi-Signature en todos sus avisos.
 
@@ -74,12 +74,24 @@ async function vigilar(cuenta: string, recibido: string, token: string) {
   return 'vigilancia ejecutada';
 }
 
+// La pantalla de Ventas. Effi manda juntos el aviso de la orden y el de su remisión: el segundo espera el freno y vuelve a intentar;
+// si tampoco puede, es porque otra lectura empezó después de este aviso y ya lo cubre.
+async function leerVentas(cuenta: string, token: string) {
+  const reservar = () => rpc('effi_webhook_reservar', { p_clave: `ventas:${cuenta}`, p_segundos: FRENO_S });
+  if (!(await reservar())) {
+    await sleep(FRENO_S * 1000 + 200);
+    if (!(await reservar())) return 'ventas cubiertas por una lectura posterior';
+  }
+  const r = await llamar('effi-ventas', token);
+  return r?.error ? `ventas: ${r.error}, las toma el cron` : 'ventas en lectura';
+}
+
 async function procesar(id: number, cuenta: string, evento: string, recibido: string) {
   try {
     const token: string = await rpc('effi_sync_token_valor');
     const venta = /^(orden_v|remision_v|factura_v)\./.test(evento);
     const pasos: string[] = [];
-    if (venta) pasos.push(await vigilar(cuenta, recibido, token));
+    if (venta) pasos.push(...await Promise.all([vigilar(cuenta, recibido, token), leerVentas(cuenta, token)]));
     // Una remisión o factura suele crear guía: también se relee el sync.
     if (!evento.startsWith('orden_v.')) pasos.push(await sincronizar(recibido, token));
     await sb(`effi_webhook_events?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify({ procesado_en: new Date().toISOString(), error: null }) });

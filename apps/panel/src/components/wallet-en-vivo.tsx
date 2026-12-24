@@ -124,7 +124,7 @@ function Tarjeta({ w, cambio, activa, onClick }: { w: Wallet; cambio?: { delta: 
   const color = cambio && cambio.delta >= 0 ? "var(--green)" : "var(--red)";
   if (!w.movimientos_total) {
     return (
-      <div className="card p-5 opacity-60">
+      <div className="card border-dashed p-5">
         <div className="flex items-center gap-2 text-sm font-semibold">{pais.bandera} {pais.nombre}</div>
         <div className="text-sm text-muted mt-4">Sin wallet conectada todavía</div>
       </div>

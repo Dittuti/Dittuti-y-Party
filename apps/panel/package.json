@@ -9,19 +9,19 @@
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
+    "@dpq/cod": "workspace:*",
+    "@dpq/core": "workspace:*",
+    "@dpq/shopify": "workspace:*",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.118.0",
     "lucide-react": "^1.61.0",
     "next": "16.4.6",
-    "papaparse": "5.7.0",
+    "papaparse": "5.7.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "read-excel-file": "9.3.10",
     "recharts": "^3.10.1",
-    "server-only": "^0.0.1",
-    "@dpq/core": "workspace:*",
-    "@dpq/cod": "workspace:*",
-    "@dpq/shopify": "workspace:*"
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "^4",

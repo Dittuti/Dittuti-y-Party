@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EffiClient, articuloDeEffi, fechaEffi, repartirTotal, sincronizarVentas, ventaDeEffi, type Articulo, type Venta } from '../src/index.ts';
+import { EffiClient, articuloDeEffi, fechaEffi, repartirTotal, sincronizarVentas, ventaDeEffi, movimientoDeEffi, type Articulo, type Venta } from '../src/index.ts';
 
 const remision = (extra: Record<string, unknown> = {}) => ({
   id: 12555, sucursal: 1, fecha_trans: '2026-12-21 01:41:32', estado: 'Pendiente de facturar', vigente: 1, total: '70000.0000', nombre_ecommerce: null,
@@ -56,13 +56,27 @@ describe('ventas de Effi', () => {
     const listo: number[][] = [];
     const r = await sincronizarVentas(new EffiClient({ apiKey: 'k', fetch, sleep: async () => {} }),
       { tzOffsetMin: -300, dias: 60, conArticulos: true, ahora: Date.parse('2026-12-21T12:00:00Z') },
-      { guardarVentas: async (f) => ventas.push(...f) && f.length, guardarArticulos: async (f) => articulos.push(...f) && f.length,
+      { guardarVentas: async (f) => ventas.push(...f) && f.length, guardarMovimientos: async (f) => f.length, guardarArticulos: async (f) => articulos.push(...f) && f.length,
         catalogoListo: async (n) => { listo.push([n, ventas.length]); } });
     expect(listo).toEqual([[2, 0]]); // avisa antes de leer las ventas: si se acaba el tiempo, el catálogo ya cuenta
-    expect(r).toEqual({ articulos: 2, ordenes: 2, remisiones: 2, ilegibles: 4 });
-    expect(urls.map((u) => new URL(u).pathname.split('/').pop())).toEqual(['articulo', 'articulo', 'orden_v', 'orden_v', 'remision_v', 'remision_v']);
+    expect(r).toEqual({ articulos: 2, ordenes: 2, remisiones: 2, facturas: 2, movimientos: 0, ilegibles: 10 });
+    expect(urls.map((u) => new URL(u).pathname.split('/').pop())).toEqual(['articulo', 'articulo', 'orden_v', 'orden_v', 'remision_v', 'remision_v', 'factura_v', 'factura_v', 'trazabilidad_dinero', 'trazabilidad_dinero']);
     expect(new URL(urls[2]!).searchParams.get('desde')).toBe('2026-10-22 07:00:00');
-    expect(urls.some((u) => u.includes('fecha_desde'))).toBe(false);
-    expect(new Set(ventas.map((v) => v.tipo))).toEqual(new Set(['orden', 'remision']));
+    expect(urls.every((u) => u.includes('fecha_desde') === u.includes('trazabilidad_dinero'))).toBe(true);
+    expect(new Set(ventas.map((v) => v.tipo))).toEqual(new Set(['orden', 'remision', 'factura']));
+  });
+
+  it('una remisión facturada apunta a su factura y guarda ciudad, vendedor y saldo', () => {
+    const f = remision({ nombre_ciudad: 'Envigado', nombre_vendedor: 'Vendedora', pdte_cobro: '500.0', sucursal_factura_v: '1', id_factura_v: '77' });
+    expect(ventaDeEffi('remision', f)).toMatchObject({ ciudad: 'Envigado', vendedor: 'Vendedora', por_cobrar: 500, factura_sucursal: 1, factura_id: 77 });
+    expect(ventaDeEffi('factura', f)).toMatchObject({ tipo: 'factura', factura_id: null });
+  });
+
+  it('un movimiento guarda el banco o la caja, nunca el tercero ni el número de cuenta', () => {
+    const f = { id: 5, fecha_real: '2026-12-14', total: '917600.00', credito_debito: 0, nombre_t_trans: 'REMISIÓN DE VENTA', tipo_medio_pago: 'Transferencia bancaria',
+      nombre_banco: 'BANCOLOMBIA', nombre_caja: 'PAMT', numero_cuenta: '99887766', nombre_tercero: 'Persona Ficticia' };
+    expect(movimientoDeEffi(f)).toEqual({ id: 5, fecha: '2026-12-14', valor: 917600, entra: false, tipo: 'REMISIÓN DE VENTA', medio: 'Transferencia bancaria', lugar: 'BANCOLOMBIA' });
+    expect(movimientoDeEffi({ ...f, nombre_banco: '', credito_debito: 1 })).toMatchObject({ lugar: 'PAMT', entra: true });
+    expect(movimientoDeEffi({ ...f, fecha_real: '0000-00-00' })).toBeNull();
   });
 });

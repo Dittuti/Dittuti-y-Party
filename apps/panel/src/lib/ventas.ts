@@ -1,7 +1,11 @@
 // Ventas de Effi como las devuelve la base (rpc dpq_panel_ventas).
-import { GRUPOS } from "./marcas";
+import { GRUPOS, infoMarca } from "./marcas";
 
 export type DatosVentas = {
+  /** Primer día con ventas guardadas. null si no hay ninguna. */
+  primera: string | null;
+  /** Cuántas ventas quedan en la lista después de buscar. */
+  encontradas: number;
   desde: string; hasta: string; por_pagina: number; anuladas: number; actualizado_en: string | null;
   total: { ventas: number; valor: number; unidades: number };
   anterior: { desde: string; hasta: string; ventas: number; valor: number };
@@ -11,6 +15,31 @@ export type DatosVentas = {
   por_despachar: { ordenes: number; valor: number; mas_vieja: string | null };
   filas: { id: number; sucursal: number; fecha: string; estado: string | null; canal: string | null; total: number; valor: number; unidades: number; marcas: string[] | null }[];
 };
+
+export type DetalleVenta = {
+  id: number; sucursal: number; fecha: string; estado: string | null; vigente: boolean; canal: string | null; total: number;
+  orden: { id: number; fecha: string } | null;
+  lineas: { linea: number; producto: string; referencia: string | null; marca: string; unidades: number; valor: number }[];
+};
+
+export type FilaDescarga = {
+  id: number; fecha: string; estado: string | null; canal: string | null; producto: string | null; referencia: string | null;
+  marca: string; unidades: number; valor: number;
+};
+
+/** Sucursal y número: el mismo número de remisión puede repetirse en otra sucursal de Effi. */
+export const enlaceVenta = (f: { sucursal: number; id: number }, marca: string | null) => `/ventas/${f.sucursal}-${f.id}${marca ? `?marca=${marca}` : ""}`;
+
+/** CSV para Excel en español: punto y coma, coma decimal y BOM para las tildes. */
+export function csvVentas(filas: FilaDescarga[]) {
+  // Un texto que empieza por = + - @ Excel lo ejecuta como fórmula: se le antepone un apóstrofo.
+  const texto = (v: string | null) => `"${(v ?? "").replace(/^(?=[=+\-@\t\r])/, "'").replaceAll('"', '""')}"`;
+  const num = (v: number) => String(Number(v)).replace(".", ",");
+  const cabecera = ["Remisión", "Fecha", "Estado", "Canal", "Producto", "Referencia", "Marca", "Unidades", "Valor"].join(";");
+  const cuerpo = filas.map((f) => [f.id, f.fecha, texto(f.estado), texto(f.canal ?? "Directo en Effi"), texto(f.producto), texto(f.referencia),
+    texto(infoMarca(f.marca).nombre), num(f.unidades), num(f.valor)].join(";"));
+  return `\uFEFF${[cabecera, ...cuerpo].join("\r\n")}\r\n`;
+}
 
 /** Cambio frente al período anterior. null si antes no hubo ventas: no hay contra qué comparar. */
 export const cambio = (ahora: number, antes: number) => (antes > 0 ? (ahora - antes) / antes : null);

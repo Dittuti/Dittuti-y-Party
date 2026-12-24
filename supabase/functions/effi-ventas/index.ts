@@ -1,4 +1,4 @@
-// effi-ventas: trae de Effi las órdenes, remisiones y artículos para la pantalla de Ventas. Solo lee Effi.
+// effi-ventas: trae de Effi las órdenes, remisiones, facturas, movimientos de dinero y artículos para el panel. Solo lee Effi.
 //
 // POST /functions/v1/effi-ventas            (cabecera x-sync-token) → corrida en segundo plano, responde 202
 //   ?dias=N      cuántos días releer (1 a 400). Sin él: 3, o 60 si la cuenta nunca ha traído ventas.
@@ -38,10 +38,12 @@ async function correr(diasPedidos: number | null) {
       const r = await sincronizarVentas(api, { tzOffsetMin: c.tz_offset_min, dias, conArticulos }, {
         guardarArticulos: (filas) => rpc('dpq_guardar_articulos', { p_cuenta: c.slug, p_filas: filas }),
         guardarVentas: (filas) => rpc('dpq_guardar_ventas', { p_cuenta: c.slug, p_filas: filas }),
+        guardarMovimientos: (filas) => rpc('dpq_guardar_movimientos', { p_cuenta: c.slug, p_filas: filas }),
         catalogoListo: (n) => guardarEstado('articulos', { cursor_utc: new Date().toISOString(), ultimo_ok: new Date().toISOString(), ultimo_error: null, filas_ultima: n }),
       });
       const ahora = new Date().toISOString();
-      await guardarEstado('ventas', { cursor_utc: ahora, ultimo_ok: ahora, ultimo_error: null, filas_ultima: r.ordenes + r.remisiones });
+      await guardarEstado('ventas', { cursor_utc: ahora, ultimo_ok: ahora, ultimo_error: null, filas_ultima: r.ordenes + r.remisiones + r.facturas });
+      await guardarEstado('movimientos', { cursor_utc: ahora, ultimo_ok: ahora, ultimo_error: null, filas_ultima: r.movimientos });
       resumen[c.slug] = { dias, ...r };
     } catch (e) {
       // Lo ya guardado queda; la próxima corrida relee el mismo tramo.

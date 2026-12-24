@@ -3,7 +3,7 @@ import { createClient, exigirModulo } from "@/lib/supabase/server";
 import { CUENTA_POR_DEFECTO, hoyBogota, leerFiltros, rangosRapidos, sumarDias } from "@/lib/filtros";
 import { diaCorto, dinero, entero, fechaHora, haceCuanto, pct } from "@/lib/formato";
 import { esMarca, infoMarca } from "@/lib/marcas";
-import { cambio, serieDiaria, type DatosVentas } from "@/lib/ventas";
+import { cambio, enlaceVenta, serieDiaria, type DatosVentas } from "@/lib/ventas";
 import { FiltrosPedidos } from "@/components/filtros-pedidos";
 import { VentasPorDia } from "@/components/charts";
 import { Marca } from "@/components/marca";
@@ -18,10 +18,14 @@ export default async function VentasPage({ searchParams }: PageProps<"/ventas">)
   const hoy = hoyBogota();
   const { desde, hasta } = leerFiltros({ ...sp, d: sp.d ?? sumarDias(hoy, -29), h: sp.h ?? hoy });
   const marca = esMarca(sp.marca) ? sp.marca : null;
+  const buscar = typeof sp.q === "string" ? sp.q.trim().slice(0, 80) : "";
   const pagina = Math.min(Math.max(Math.trunc(Number(sp.p)) || 1, 1), 10_000);
-  const { data, error } = await (await createClient()).rpc("dpq_panel_ventas", { p_marca: marca, p_desde: desde, p_hasta: hasta, p_pagina: pagina });
+  const { data, error } = await (await createClient()).rpc("dpq_panel_ventas", { p_marca: marca, p_desde: desde, p_hasta: hasta, p_pagina: pagina, p_buscar: buscar || null });
   const d = data as DatosVentas | null;
-  const dir = (p: number) => `/ventas?${new URLSearchParams({ d: desde, h: hasta, ...(marca ? { marca } : {}), ...(p > 1 ? { p: String(p) } : {}) })}`;
+  const filtros = { d: desde, h: hasta, ...(marca ? { marca } : {}) };
+  const conBusqueda = { ...filtros, ...(buscar ? { q: buscar } : {}) };
+  const dir = (p: number) => `/ventas?${new URLSearchParams({ ...conBusqueda, ...(p > 1 ? { p: String(p) } : {}) })}`;
+  const primera = d?.primera ?? undefined;
 
   return (
     <>
@@ -30,7 +34,8 @@ export default async function VentasPage({ searchParams }: PageProps<"/ventas">)
           <h1 className="font-display text-3xl font-semibold tracking-tight">Ventas{marca ? ` de ${infoMarca(marca).nombre}` : ""}</h1>
           <p className="mt-1.5 text-sm text-muted">Remisiones de Effi, sin las anuladas{d?.actualizado_en ? `. Actualizado ${haceCuanto(d.actualizado_en)}` : ""}.</p>
         </div>
-        <FiltrosPedidos rangos={rangosRapidos(hoy)} hoy={hoy} desde={desde} hasta={hasta} marca={marca} />
+        <FiltrosPedidos key={buscar} rangos={rangosRapidos(hoy, primera)} minimo={primera} hoy={hoy} desde={desde} hasta={hasta} marca={marca} buscar={buscar} ayuda="Remisión, producto o canal" />
+        {primera && desde < primera && <p role="note" className="text-sm text-amber">El panel tiene ventas desde el {fechaLarga(primera)}. Lo anterior no aparece aquí, pero sí en Effi.</p>}
       </div>
       {error || !d ? (
         <div role="alert" className="card p-5 text-sm">
@@ -52,9 +57,14 @@ export default async function VentasPage({ searchParams }: PageProps<"/ventas">)
           <Panel titulo="Productos que más venden" detalle="Los 10 primeros por valor en estas fechas">
             {d.productos.length ? <Productos filas={d.productos} /> : <Vacio>Ningún producto vendido en estas fechas.</Vacio>}
           </Panel>
-          <Panel titulo="Últimas ventas" detalle={`${entero(d.total.ventas)} ${d.total.ventas === 1 ? "venta" : "ventas"}${d.anuladas ? `, más ${entero(d.anuladas)} ${d.anuladas === 1 ? "anulada que no suma" : "anuladas que no suman"}` : ""}`}>
-            {d.filas.length ? <Lista filas={d.filas} marca={marca} /> : <Vacio>{d.total.ventas ? "Esta página ya no tiene ventas." : "No hay ventas en estas fechas."}</Vacio>}
-            <Paginas pagina={pagina} paginas={Math.ceil(d.total.ventas / d.por_pagina)} dir={dir} />
+          <Panel titulo={buscar ? `Ventas con «${buscar}»` : "Últimas ventas"}
+            detalle={`${entero(d.encontradas)} ${d.encontradas === 1 ? "venta" : "ventas"}${buscar ? " en estas fechas" : d.anuladas ? `, más ${entero(d.anuladas)} ${d.anuladas === 1 ? "anulada que no suma" : "anuladas que no suman"}` : ""}`}
+            accion={<div className="flex shrink-0 flex-wrap items-center justify-end gap-x-4 gap-y-1 text-xs text-blue-2">
+              {buscar && <Link href={`/ventas?${new URLSearchParams(filtros)}`} className="underline underline-offset-4">Quitar búsqueda</Link>}
+              {d.encontradas > 0 && <a href={`/ventas/descargar?${new URLSearchParams(conBusqueda)}`} download className="underline underline-offset-4">Descargar para Excel</a>}
+            </div>}>
+            {d.filas.length ? <Lista filas={d.filas} marca={marca} /> : <Vacio>{d.encontradas ? "Esta página ya no tiene ventas." : buscar ? "Ninguna venta de estas fechas coincide." : "No hay ventas en estas fechas."}</Vacio>}
+            <Paginas pagina={pagina} paginas={Math.ceil(d.encontradas / d.por_pagina)} dir={dir} />
           </Panel>
         </div>
       )}
@@ -62,8 +72,12 @@ export default async function VentasPage({ searchParams }: PageProps<"/ventas">)
   );
 }
 
+const fechaLarga = (iso: string) => new Intl.DateTimeFormat("es-CO", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" }).format(new Date(`${iso}T12:00:00Z`));
+
 function Total({ d }: { d: DatosVentas }) {
-  const c = cambio(Number(d.total.valor), Number(d.anterior.valor));
+  // Si el período anterior empieza antes de la primera venta guardada, está incompleto y el porcentaje engañaría.
+  const completo = d.primera != null && d.anterior.desde >= d.primera;
+  const c = completo ? cambio(Number(d.total.valor), Number(d.anterior.valor)) : null;
   const serie = serieDiaria(d);
   return (
     <section className="card flex min-w-0 flex-col p-4 sm:p-5">
@@ -73,7 +87,7 @@ function Total({ d }: { d: DatosVentas }) {
         {entero(d.total.ventas)} {d.total.ventas === 1 ? "venta" : "ventas"}, {entero(d.total.unidades)} unidades
         {d.total.ventas > 0 && <>, {$(Number(d.total.valor) / d.total.ventas)} en promedio</>}.{" "}
         <span className="text-muted">
-          {c == null ? "Sin ventas en el período anterior para comparar." : <>
+          {!completo ? "El período anterior no está completo en el panel, por eso no se compara." : c == null ? "Sin ventas en el período anterior para comparar." : <>
             <span className={`num font-semibold ${c < 0 ? "text-red" : c > 0 ? "text-green" : "text-text"}`}>{c > 0 ? "+" : ""}{pct(c, 0)}</span>
             {" "}frente al {diaCorto(d.anterior.desde)} al {diaCorto(d.anterior.hasta)} ({$(d.anterior.valor)}).
           </>}
@@ -156,6 +170,10 @@ function Productos({ filas }: { filas: DatosVentas["productos"] }) {
 
 const Marcas = ({ ids }: { ids: string[] | null }) => <span className="flex flex-wrap gap-x-3 gap-y-0.5">{(ids ?? []).map((m) => <Marca key={m} id={m} />)}</span>;
 
+const Venta = ({ f, marca, texto }: { f: DatosVentas["filas"][number]; marca: string | null; texto: string }) => (
+  <Link href={enlaceVenta(f, marca)} className="font-semibold underline decoration-line-strong underline-offset-4 hover:decoration-current">{texto}</Link>
+);
+
 function Lista({ filas, marca }: { filas: DatosVentas["filas"]; marca: string | null }) {
   const parcial = (f: DatosVentas["filas"][number]) => marca != null && Math.abs(Number(f.total) - Number(f.valor)) >= 1;
   return (
@@ -163,7 +181,7 @@ function Lista({ filas, marca }: { filas: DatosVentas["filas"]; marca: string | 
       <ul className="divide-y divide-line md:hidden">
         {filas.map((f) => (
           <li key={`${f.sucursal}-${f.id}`} className="space-y-1 py-3 text-sm first:pt-0">
-            <div className="flex items-center justify-between gap-3"><span className="font-medium">Remisión {f.id}</span><span className="num font-semibold">{$(f.valor)}</span></div>
+            <div className="flex items-center justify-between gap-3"><Venta f={f} marca={marca} texto={`Remisión ${f.id}`} /><span className="num font-semibold">{$(f.valor)}</span></div>
             <div className="text-xs"><Marcas ids={f.marcas} /></div>
             <p className="text-xs text-muted">{[fechaHora(f.fecha), f.canal, f.estado, parcial(f) && `venta completa ${$(f.total)}`].filter(Boolean).join(" · ")}</p>
           </li>
@@ -175,7 +193,7 @@ function Lista({ filas, marca }: { filas: DatosVentas["filas"]; marca: string | 
           <tbody>
             {filas.map((f) => (
               <tr key={`${f.sucursal}-${f.id}`}>
-                <td className="num font-medium">{f.id}</td>
+                <td className="num"><Venta f={f} marca={marca} texto={String(f.id)} /></td>
                 <td className="num">{fechaHora(f.fecha)}</td>
                 <td><Marcas ids={f.marcas} /></td>
                 <td>{f.estado ?? "—"}<span className="block text-xs text-muted">{f.canal ?? "Directo en Effi"}</span></td>

@@ -206,11 +206,11 @@ export function NovedadesBandeja({ cuenta, desde, hasta, filas: inicial, solucio
           <option value="" className="bg-bg">Las dos tiendas</option>
           {MARCAS.map((x) => <option key={x.id} value={x.id} className="bg-bg">{x.nombre}</option>)}
         </select>
-        <select value={filtro.transp} onChange={(e) => setFiltro((x) => ({ ...x, transp: e.target.value }))} className={`${sel} h-8`}>
+        <select aria-label="Transportadora" value={filtro.transp} onChange={(e) => setFiltro((x) => ({ ...x, transp: e.target.value }))} className={`${sel} h-8`}>
           <option value="">Todas las transportadoras</option>
           {transportadoras.map((t) => <option key={t} value={t} className="bg-bg">{t}</option>)}
         </select>
-        <select value={filtro.novedad} onChange={(e) => setFiltro((x) => ({ ...x, novedad: e.target.value }))} className={`${sel} h-8 max-w-[16rem]`}>
+        <select aria-label="Tipo de novedad" value={filtro.novedad} onChange={(e) => setFiltro((x) => ({ ...x, novedad: e.target.value }))} className={`${sel} h-8 max-w-[16rem]`}>
           <option value="">Todas las novedades</option>
           {tipos.map((t) => <option key={t} value={t} className="bg-bg">{t}</option>)}
         </select>
@@ -293,7 +293,7 @@ export function NovedadesBandeja({ cuenta, desde, hasta, filas: inicial, solucio
                     const l = f.llamadas[String(i)];
                     return (
                       <td key={i} className="px-2 py-1.5">
-                        <select value={l?.r ?? ""} onChange={(e) => marcar(f, i, e.target.value)} title={l?.u ?? ""}
+                        <select aria-label={`Contacto ${i} de la guía ${f.guia}`} value={l?.r ?? ""} onChange={(e) => marcar(f, i, e.target.value)} title={l?.u ?? ""}
                           className={sel} style={l ? { color: RESULTADOS[l.r].color, borderColor: RESULTADOS[l.r].color } : undefined}>
                           <option value="" className="bg-bg text-text">—</option>
                           {(Object.keys(RESULTADOS) as Resultado[]).map((r) => <option key={r} value={r} className="bg-bg text-text">{RESULTADOS[r].label}</option>)}
@@ -312,7 +312,7 @@ export function NovedadesBandeja({ cuenta, desde, hasta, filas: inicial, solucio
                       </div>
                     )}
                     {enviada ? <span className="font-semibold text-green">{env!.solucion}</span> : (
-                      <select value={b.sol ?? ""} disabled={bloqueada} onChange={(e) => cambiar(f.id, { sol: e.target.value, fecha: undefined })} className={`${sel} w-44`}
+                      <select aria-label={`Solución para la guía ${f.guia}`} value={b.sol ?? ""} disabled={bloqueada} onChange={(e) => cambiar(f.id, { sol: e.target.value, fecha: undefined })} className={`${sel} w-44`}
                         style={sigue ? { color: "var(--amber)", borderColor: "var(--amber)" } : undefined}>
                         <option value="" className="bg-bg">{sols.length ? "Elegir…" : "Elegir… (sin catálogo de Effi)"}</option>
                         <option value={SEGUIR} className="bg-bg">Hacer seguimiento (interno)</option>

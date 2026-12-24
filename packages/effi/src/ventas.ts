@@ -1,16 +1,18 @@
-// Ventas de Effi (orden_v y remision_v) y artículos, reducidos a lo que el panel necesita.
+// Ventas de Effi (orden_v, remision_v y factura_v), artículos y movimientos de caja y bancos, reducidos a lo que el panel necesita.
 // Se copian campo por campo: la respuesta trae nombre, teléfono, correo y dirección del comprador, y nada de eso se guarda.
 
 import { PAGINA_MAX, type EffiClient } from './cliente.ts';
 import { DIA_MS, aHoraEmpresa, partirRango } from './fechas.ts';
 
-export type TipoVenta = 'orden' | 'remision';
+export type TipoVenta = 'orden' | 'remision' | 'factura';
 
 export interface LineaVenta { linea: number; articulo: number | null; descripcion: string | null; cantidad: number; valor: number }
 export interface Venta {
   tipo: TipoVenta; sucursal: number; id: number; fecha: string; estado: string | null; vigente: boolean; canal: string | null; total: number;
-  remision_sucursal: number | null; remision_id: number | null; lineas: LineaVenta[];
+  remision_sucursal: number | null; remision_id: number | null; ciudad: string | null; vendedor: string | null; por_cobrar: number | null;
+  factura_sucursal: number | null; factura_id: number | null; lineas: LineaVenta[];
 }
+export interface Movimiento { id: number; fecha: string; tipo: string | null; medio: string | null; lugar: string; entra: boolean; valor: number }
 export interface Articulo { id: number; descripcion: string; referencia: string | null; marca_effi: string | null; stock: number | null; vigente: boolean }
 
 type Fila = Record<string, unknown>;
@@ -45,7 +47,7 @@ export function repartirTotal(total: number, netos: number[]): number[] {
   return partes;
 }
 
-/** Una fila de orden_v o remision_v → venta. null si le falta lo mínimo (número, sucursal, fecha o total). */
+/** Una fila de orden_v, remision_v o factura_v → venta. null si le falta lo mínimo (número, sucursal, fecha o total). */
 export function ventaDeEffi(tipo: TipoVenta, f: Fila): Venta | null {
   const id = numero(f.id), sucursal = numero(f.sucursal), total = numero(f.total), fecha = fechaEffi(f.fecha_trans);
   if (id == null || sucursal == null || total == null || !fecha) return null;
@@ -56,6 +58,9 @@ export function ventaDeEffi(tipo: TipoVenta, f: Fila): Venta | null {
     tipo, id, sucursal, fecha, total, estado: texto(f.estado), vigente: si(f.vigente), canal: texto(f.nombre_ecommerce),
     remision_sucursal: tipo === 'orden' ? numero(f.sucursal_remision_v) : null,
     remision_id: tipo === 'orden' ? numero(f.id_remision_v) : null,
+    ciudad: texto(f.nombre_ciudad), vendedor: texto(f.nombre_vendedor), por_cobrar: numero(f.pdte_cobro),
+    factura_sucursal: tipo === 'remision' ? numero(f.sucursal_factura_v) : null,
+    factura_id: tipo === 'remision' ? numero(f.id_factura_v) : null,
     lineas: detalles.map((d, i) => ({
       linea: i + 1, articulo: numero(d.articulo), descripcion: texto(d.descripcion), cantidad: numero(d.cantidad) ?? 0, valor: valores[i]!,
     })),
@@ -71,18 +76,30 @@ export function articuloDeEffi(f: Fila): Articulo | null {
   };
 }
 
+/** Una fila de trazabilidad_dinero → movimiento, sin el tercero ni el número de la cuenta bancaria. */
+export function movimientoDeEffi(f: Fila): Movimiento | null {
+  const id = numero(f.id), valor = numero(f.total), fecha = /^\d{4}-\d{2}-\d{2}/.exec(String(f.fecha_real ?? ''))?.[0];
+  if (id == null || valor == null || !fecha || Number.isNaN(Date.parse(fecha))) return null;
+  return {
+    id, fecha, valor: Math.abs(valor), entra: si(f.credito_debito), tipo: texto(f.nombre_t_trans), medio: texto(f.tipo_medio_pago),
+    lugar: texto(f.nombre_banco) ?? texto(f.nombre_caja) ?? 'Sin caja ni banco',
+  };
+}
+
 // ── Lectura: el almacén se inyecta (PostgREST en producción, memoria en las pruebas) ──
 
 export interface AlmacenVentas {
   guardarArticulos(filas: Articulo[]): Promise<number>;
   guardarVentas(filas: Venta[]): Promise<number>;
+  guardarMovimientos(filas: Movimiento[]): Promise<number>;
   /** El catálogo quedó completo: si las ventas no alcanzan en esta corrida, la próxima no vuelve a leerlo. */
   catalogoListo?(articulos: number): Promise<unknown>;
 }
 
-export interface ResumenVentas { articulos: number; ordenes: number; remisiones: number; ilegibles: number }
+export interface ResumenVentas { articulos: number; ordenes: number; remisiones: number; facturas: number; movimientos: number; ilegibles: number }
 
-const RUTAS: Record<TipoVenta, string> = { orden: 'orden_v', remision: 'remision_v' };
+const RUTAS: Record<TipoVenta, string> = { orden: 'orden_v', remision: 'remision_v', factura: 'factura_v' };
+const CUENTA_DE = { orden: 'ordenes', remision: 'remisiones', factura: 'facturas' } as const;
 
 async function leerTodo<T>(
   api: EffiClient, path: string, params: Record<string, string | number>, convertir: (f: Fila) => T | null, guardar: (filas: T[]) => Promise<number>,
@@ -100,7 +117,7 @@ async function leerTodo<T>(
 }
 
 /**
- * Lee los últimos `dias` días de órdenes y remisiones (y, si se pide, el catálogo). Vuelve a leer lo ya guardado a propósito:
+ * Lee los últimos `dias` días de órdenes, remisiones, facturas y movimientos (y, si se pide, el catálogo). Vuelve a leer lo ya guardado a propósito:
  * Effi no avisa cuando una venta se anula o se edita.
  */
 export async function sincronizarVentas(
@@ -108,7 +125,7 @@ export async function sincronizarVentas(
   o: { tzOffsetMin: number; dias: number; conArticulos: boolean; ahora?: number },
   almacen: AlmacenVentas,
 ): Promise<ResumenVentas> {
-  const r: ResumenVentas = { articulos: 0, ordenes: 0, remisiones: 0, ilegibles: 0 };
+  const r: ResumenVentas = { articulos: 0, ordenes: 0, remisiones: 0, facturas: 0, movimientos: 0, ilegibles: 0 };
   // El catálogo va primero: las ventas toman de ahí la marca.
   if (o.conArticulos) {
     const a = await leerTodo(api, 'articulo', {}, articuloDeEffi, almacen.guardarArticulos);
@@ -117,13 +134,22 @@ export async function sincronizarVentas(
     await almacen.catalogoListo?.(a.filas);
   }
   const ahora = o.ahora ?? Date.now();
-  for (const tipo of ['orden', 'remision'] as const) {
-    for (const [a, b] of partirRango(ahora - o.dias * DIA_MS, ahora)) {
-      // Estos servicios filtran con desde/hasta; fecha_desde/fecha_hasta los ignoran y devuelven el mes en curso.
-      const x = await leerTodo(api, RUTAS[tipo], { desde: aHoraEmpresa(a, o.tzOffsetMin), hasta: aHoraEmpresa(b, o.tzOffsetMin) }, (f) => ventaDeEffi(tipo, f), almacen.guardarVentas);
-      r[tipo === 'orden' ? 'ordenes' : 'remisiones'] += x.filas;
+  const tramos = partirRango(ahora - o.dias * DIA_MS, ahora);
+  // Órdenes, remisiones y facturas filtran con desde/hasta; fecha_desde/fecha_hasta los ignoran y devuelven el mes en curso.
+  const rango = (a: number, b: number) => ({ desde: aHoraEmpresa(a, o.tzOffsetMin), hasta: aHoraEmpresa(b, o.tzOffsetMin) });
+  for (const tipo of ['orden', 'remision', 'factura'] as const) {
+    for (const [a, b] of tramos) {
+      const x = await leerTodo(api, RUTAS[tipo], rango(a, b), (f) => ventaDeEffi(tipo, f), almacen.guardarVentas);
+      r[CUENTA_DE[tipo]] += x.filas;
       r.ilegibles += x.ilegibles;
     }
+  }
+  for (const [a, b] of tramos) {
+    // Este servicio es al revés: ignora desde/hasta y filtra con fecha_desde/fecha_hasta.
+    const { desde, hasta } = rango(a, b);
+    const x = await leerTodo(api, 'trazabilidad_dinero', { fecha_desde: desde, fecha_hasta: hasta }, movimientoDeEffi, almacen.guardarMovimientos);
+    r.movimientos += x.filas;
+    r.ilegibles += x.ilegibles;
   }
   return r;
 }
