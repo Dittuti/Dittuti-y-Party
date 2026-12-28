@@ -199,6 +199,20 @@ describe('migración de ventas', () => {
       expect((await rpc(dueno, "public.dpq_panel_datos('dituti', '2025-06-01', '2025-06-30')")).total.valor).toBe(200);
     });
 
+    it('el canal digital suma las tiendas en línea y a quien vende por WhatsApp', async () => {
+      await guardar([
+        venta('remision', 80, '2025-07-01T15:00:00Z', [[1, 1, 10]], { canal: 'Tienda', vendedor: 'Ana' }),
+        venta('remision', 81, '2025-07-01T15:00:00Z', [[1, 1, 20]], { vendedor: 'Whats' }),
+        venta('remision', 82, '2025-07-01T15:00:00Z', [[1, 1, 40]], { vendedor: 'Ana' }),
+        venta('remision', 83, '2025-07-01T15:00:00Z', [[1, 1, 80]])]);
+      const valor = async (canal: string) => (await rpc(dueno, `public.dpq_panel_datos(null, '2025-07-01', '2025-07-31'${canal})`)).total.valor;
+      expect([await valor(''), await valor(", 'digital'")]).toEqual([150, 10]);
+      await como(null, 'service_role', () => db.query("insert into public.dpq_vendedores_digitales values ('PAMT_CO', 'Whats')"));
+      expect([await valor(''), await valor(", 'digital'")]).toEqual([150, 30]);
+      expect((await rpc(dueno, "public.dpq_panel_datos(null, '2025-07-01', '2025-07-31', 'digital')")).vendedores_digitales).toEqual(['Whats']);
+      await expect(como(dueno, 'authenticated', () => db.query('select * from public.dpq_vendedores_digitales'))).rejects.toThrow();
+    });
+
     it('las órdenes se separan en por despachar, despachadas y anuladas', async () => {
       const r = await rpc(comercial, "public.dpq_panel_ordenes(null, '2025-06-01', '2025-06-30')");
       expect(r.situaciones).toEqual({ por_despachar: { ordenes: 1, valor: 30 }, despachada: { ordenes: 1, valor: 90 }, anulada: { ordenes: 1, valor: 5 } });

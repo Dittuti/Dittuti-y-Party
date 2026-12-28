@@ -9,8 +9,10 @@ import { SelectorFechas } from "./selector-fechas";
 
 // Fechas, marca y búsqueda de Pedidos y Ventas. Todo queda en la dirección: se puede compartir o volver atrás.
 // Cambiar cualquier filtro vuelve a la primera página.
-export function FiltrosPedidos({ rangos, hoy, desde, hasta, marca, buscar, ayuda = "Pedido, orden o guía", minimo }: {
+export function FiltrosPedidos({ rangos, hoy, desde, hasta, marca, buscar, ayuda = "Pedido, orden o guía", minimo, canal }: {
   rangos: Rango[]; hoy: string; desde: string; hasta: string; marca: string | null; buscar?: string; ayuda?: string; minimo?: string;
+  /** Solo donde se puede separar el canal digital. null es todo el negocio. */
+  canal?: "digital" | null;
 }) {
   const router = useRouter();
   const path = usePathname();
@@ -23,10 +25,10 @@ export function FiltrosPedidos({ rangos, hoy, desde, hasta, marca, buscar, ayuda
     for (const [k, v] of Object.entries({ ...cambios, p: null })) (v ? p.set(k, v) : p.delete(k));
     start(() => router.push(`${path}?${p.toString()}`, { scroll: false }));
   };
-  const opcion = (id: string | null, nombre: string, color?: string) => {
-    const on = marca === id;
+  const opcion = (id: string | null, nombre: string, color?: string, param = "marca", actual: string | null | undefined = marca) => {
+    const on = actual === id;
     return (
-      <button key={nombre} type="button" role="radio" aria-checked={on} onClick={() => !on && ir({ marca: id })}
+      <button key={nombre} type="button" role="radio" aria-checked={on} onClick={() => !on && ir({ [param]: id })}
         className={`inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-xs transition-colors ${on ? "border-blue/50 bg-blue/15 text-text" : "border-line text-muted hover:text-text"}`}>
         {color && <span className="size-2 rounded-full" style={{ background: color }} aria-hidden />}
         {nombre}
@@ -42,6 +44,12 @@ export function FiltrosPedidos({ rangos, hoy, desde, hasta, marca, buscar, ayuda
         {opcion(null, "Las dos")}
         {MARCAS.map((m) => opcion(m.id, m.nombre, m.color))}
       </div>
+      {canal !== undefined && (
+        <div className="flex flex-wrap items-center gap-1.5" role="radiogroup" aria-label="Canal de venta">
+          {opcion(null, "Todo el negocio", undefined, "canal", canal)}
+          {opcion("digital", "Canal digital", undefined, "canal", canal)}
+        </div>
+      )}
       {buscar != null && <form role="search" onSubmit={(e) => { e.preventDefault(); ir({ q: texto.trim() || null }); }} className="relative w-full sm:ml-auto sm:w-72">
         <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" aria-hidden />
         <input value={texto} onChange={(e) => setTexto(e.target.value)} aria-label={`Buscar por ${ayuda.toLowerCase()}`} placeholder={ayuda}

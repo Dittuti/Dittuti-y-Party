@@ -10,6 +10,8 @@ import { Panel, TablaScroll, Vacio } from "./ui";
 import { ErrorCarga } from "./error-carga";
 
 const $ = (v: unknown) => dinero(v, CUENTA_POR_DEFECTO);
+// Effi guarda los nombres en mayúsculas.
+const nombrePropio = (n: string) => n.toLocaleLowerCase("es").replace(/(^|\s)\p{L}/gu, (l) => l.toLocaleUpperCase("es"));
 const nombreMes = (mes: string) => new Intl.DateTimeFormat("es-CO", { timeZone: "UTC", month: "long", year: "numeric" }).format(new Date(`${mes}-15T12:00:00Z`));
 
 // Datos cuando no hay guías: lo vendido en Effi (remisiones y facturas directas) por día, mes, ciudad y vendedor.
@@ -17,7 +19,8 @@ export async function DatosDeEffi({ sp }: { sp: Record<string, string | string[]
   const hoy = hoyBogota();
   const { desde, hasta } = leerFiltros({ ...sp, d: sp.d ?? sumarDias(hoy, -29), h: sp.h ?? hoy });
   const marca = esMarca(sp.marca) ? sp.marca : null;
-  const { data, error } = await (await createClient()).rpc("dpq_panel_datos", { p_marca: marca, p_desde: desde, p_hasta: hasta });
+  const canal = sp.canal === "digital" ? "digital" : null;
+  const { data, error } = await (await createClient()).rpc("dpq_panel_datos", { p_marca: marca, p_desde: desde, p_hasta: hasta, ...(canal && { p_canal: canal }) });
   const d = data as DatosEffi | null;
   const primera = d?.primera ?? undefined;
 
@@ -28,7 +31,12 @@ export async function DatosDeEffi({ sp }: { sp: Record<string, string | string[]
           <h1 className="font-display text-3xl font-semibold tracking-tight">Datos{marca ? ` de ${infoMarca(marca).nombre}` : ""}</h1>
           <p className="mt-1.5 text-sm text-muted">Remisiones y facturas de Effi, sin las anuladas{d?.actualizado_en ? `. Actualizado ${haceCuanto(d.actualizado_en)}` : ""}.</p>
         </div>
-        <FiltrosPedidos rangos={rangosRapidos(hoy, primera)} minimo={primera} hoy={hoy} desde={desde} hasta={hasta} marca={marca} />
+        <FiltrosPedidos rangos={rangosRapidos(hoy, primera)} minimo={primera} hoy={hoy} desde={desde} hasta={hasta} marca={marca} canal={canal} />
+        {canal && d && (
+          <p className="text-sm text-muted">
+            Solo ventas de tiendas en línea{d.vendedores_digitales?.length ? ` y las que registra ${new Intl.ListFormat("es").format(new Set(d.vendedores_digitales.map(nombrePropio)))} por WhatsApp` : ". Falta elegir quién vende por WhatsApp para sumar esas ventas"}.
+          </p>
+        )}
       </div>
       {error || !d ? <ErrorCarga que="los datos" mensaje={error?.message} /> : (
         <div className="space-y-3">

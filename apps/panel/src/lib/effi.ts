@@ -19,6 +19,8 @@ export type DatosEffi = {
   dias: { dia: string; marca: string; valor: number }[];
   meses: { mes: string; ventas: number; valor: number }[];
   ciudades: Grupo[]; otras_ciudades: number; vendedores: Grupo[];
+  /** Quienes venden por WhatsApp: sus ventas cuentan como canal digital. */
+  vendedores_digitales?: string[];
 };
 
 export type SituacionOrden = "por_despachar" | "despachada" | "anulada";
